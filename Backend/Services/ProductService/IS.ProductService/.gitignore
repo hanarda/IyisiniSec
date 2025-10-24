@@ -1,0 +1,57 @@
+# Kök dizindeki tüm .gitignore dosyalarını uygula
+!*/
+
+# Visual Studio / .NET için standart ayarlar
+## Bin ve Obj klasörleri (Derlenmiş kodlar)
+[Bb]in/
+[Oo]bj/
+
+## Visual Studio IDE dosyaları
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+## Paketler (NuGet)
+packages/
+*.nupkg
+project.lock.json
+project.assets.json
+*.nuget.props
+*.nuget.targets
+
+## Kullanıcıya özel ayarlar (ReSharper vb.)
+*.DotSettings.user
+
+## Build raporları
+*.log
+*.tlog
+
+## Test sonuçları
+*.trx
+TestResults/
+
+# --- GÜVENLİK VE AYARLAR (EN ÖNEMLİ KISIM) ---
+#
+# appsettings.json'ı hariç TUT (bu dosya Git'e gitsin)
+!appsettings.json
+
+# appsettings'in diğer tüm varyasyonlarını (Development, Staging, Production, Local)
+# GÖRMEZDEN GEL (bunlar Git'e gitmesin)
+appsettings.*.json
+
+# .NET User Secrets (Kullanıcı Sırları)
+secrets.json
+
+# --- Diğer İşletim Sistemi Dosyaları ---
+## Windows
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+## macOS
+.DS_Store
+
+## Linux
+*~
