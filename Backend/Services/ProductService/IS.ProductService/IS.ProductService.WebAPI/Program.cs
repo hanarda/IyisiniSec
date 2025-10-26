@@ -1,21 +1,16 @@
 using IS.ProductService.Persistence.Context;
+using IS.ProductService.WebAPI.Endpoints;
 using Microsoft.EntityFrameworkCore;
+using IS.ProductService.Application;
+using IS.ProductService.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+builder.Services.AddApplicationLayerServices();
+builder.Services.AddPersistenceServices(builder.Configuration);
 
-builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-
-builder.Services.AddDbContext<PostgreDBContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
-
-builder.Services.Configure<MongoDbSettings>(builder.Configuration.GetSection("Mongo"));
-builder.Services.AddSingleton<MongoDbContext>();
-
 
 var app = builder.Build();
 
@@ -28,8 +23,6 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseAuthorization();
-
-app.MapControllers();
+app.MapApiEndpoints();
 
 app.Run();

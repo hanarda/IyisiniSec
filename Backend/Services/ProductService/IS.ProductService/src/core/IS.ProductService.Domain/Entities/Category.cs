@@ -11,5 +11,6 @@ namespace IS.ProductService.Domain.Entities
     {
         public string CategoryName { get; set; }
         public string? ParentId { get; set; }
+        public string? ImageUrl { get; set; }
     }
 }
