@@ -1,9 +1,9 @@
-﻿using IS.ProductService.Application.IRepositories;
+﻿using IS.ProductService.Application.IRepositories.NoSQL;
 using IS.ProductService.Application.IRepositories.Postgre;
 using IS.ProductService.Application.IRepositories.SQL;
 using IS.ProductService.Application.IRepositories.SQL.Specifics;
 using IS.ProductService.Persistence.Context;
-using IS.ProductService.Persistence.Repositories;
+using IS.ProductService.Persistence.Repositories.NoSQL;
 using IS.ProductService.Persistence.Repositories.SQL;
 using IS.ProductService.Persistence.Repositories.SQL.Specifics;
 using Microsoft.EntityFrameworkCore;
@@ -36,9 +36,13 @@ namespace IS.ProductService.Persistence
             services.AddScoped(typeof(IWriteRepositorySQL<>), typeof(WriteRepositorySQL<>));
             services.AddScoped(typeof(IReadRepositorySQL<>), typeof(ReadRepositorySQL<>));
             services.AddScoped<IProductRepository, ProductRepository>();
-            services.AddScoped<ICategoryRepository, CategoryRepository>();  
+            services.AddScoped<ICategoryRepository, CategoryRepository>();
+
+            services.AddScoped(typeof(IWriteRepositoryNoSQL<>), typeof(WriteRepositoryNoSQL<>));
+            services.AddScoped(typeof(IReadRepositoryNoSQL<>), typeof(ReadRepositoryNoSQL<>));
 
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+            services.AddScoped<IMongoUnitOfWork, MongoUnitOfWork>();
         }
     }
 }

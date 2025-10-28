@@ -13,6 +13,7 @@ namespace IS.ProductService.Domain.Entities
         public string ProductName { get; set; } = default!;
         public decimal? Price { get; set; }
         public DateTime CreatedAt { get; set; }
+        public bool IsFinal { get; set; }
 
         public string BrandId { get; set; } = default!;
         public string CategoryId { get; set; } = default!;

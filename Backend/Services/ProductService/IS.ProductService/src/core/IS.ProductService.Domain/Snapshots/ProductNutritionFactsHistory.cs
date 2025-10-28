@@ -30,6 +30,5 @@ namespace IS.ProductService.Domain.Snapshots
 
         [BsonExtraElements]
         public Dictionary<string, object>? ExtraFields { get; set; }
-        public DateTime LastUpdatedAt { get; set; } = DateTime.UtcNow;
     }
 }

@@ -1,6 +1,6 @@
 ﻿using IS.ProductService.Application.Features.CQRS.Brand.Commands;
-using IS.ProductService.Application.IRepositories;
 using IS.ProductService.Application.IRepositories.Postgre;
+using IS.ProductService.Application.IRepositories.SQL;
 using IS.ProductService.Domain.Entities;
 using MediatR;
 using System;
@@ -13,12 +13,10 @@ namespace IS.ProductService.Application.Features.CQRS.Brand.Handlers
 {
     public class CreateBrandCommandHandler : IRequestHandler<CreateBrandCommand>
     {
-        private readonly IWriteRepositorySQL<IS.ProductService.Domain.Entities.Brand> _repository;
         private readonly IUnitOfWork _unitOfWork;
 
-        public CreateBrandCommandHandler(IWriteRepositorySQL<Domain.Entities.Brand> repository, IUnitOfWork unitOfWork)
+        public CreateBrandCommandHandler(IUnitOfWork unitOfWork)
         {
-            _repository = repository;
             _unitOfWork = unitOfWork;
         }
 
@@ -30,7 +28,7 @@ namespace IS.ProductService.Application.Features.CQRS.Brand.Handlers
 
             };
 
-            await _repository.AddAsync(newBrand);
+            await _unitOfWork.Brands.AddAsync(newBrand);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
     }

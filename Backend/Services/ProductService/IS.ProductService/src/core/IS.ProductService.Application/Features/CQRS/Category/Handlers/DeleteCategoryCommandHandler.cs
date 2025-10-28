@@ -1,5 +1,4 @@
 ﻿using IS.ProductService.Application.Features.CQRS.Category.Commands;
-using IS.ProductService.Application.IRepositories;
 using IS.ProductService.Application.IRepositories.Postgre;
 using IS.ProductService.Application.IRepositories.SQL;
 using MediatR;
@@ -13,14 +12,12 @@ namespace IS.ProductService.Application.Features.CQRS.Category.Handlers
 {
     public class DeleteCategoryCommandHandler : IRequestHandler<DeleteCategoryCommand>
     {
-        private readonly IWriteRepositorySQL<IS.ProductService.Domain.Entities.Category> _writeRepositorySQL;
         private readonly IReadRepositorySQL<IS.ProductService.Domain.Entities.Category> _readRepositorySQL;
         private readonly IUnitOfWork _unitOfWork;
 
-        public DeleteCategoryCommandHandler(IWriteRepositorySQL<Domain.Entities.Category> writeRepositorySQL, 
-            IReadRepositorySQL<Domain.Entities.Category> readRepositorySQL, IUnitOfWork unitOfWork)
+        public DeleteCategoryCommandHandler(IReadRepositorySQL<Domain.Entities.Category> readRepositorySQL, 
+            IUnitOfWork unitOfWork)
         {
-            _writeRepositorySQL = writeRepositorySQL;
             _readRepositorySQL = readRepositorySQL;
             _unitOfWork = unitOfWork;
         }
@@ -31,7 +28,7 @@ namespace IS.ProductService.Application.Features.CQRS.Category.Handlers
 
             if (categoryToDelete != null)
             {
-                _writeRepositorySQL.Delete(categoryToDelete);
+                _unitOfWork.Categories.Delete(categoryToDelete);
                 await _unitOfWork.SaveChangesAsync();
             }
         }

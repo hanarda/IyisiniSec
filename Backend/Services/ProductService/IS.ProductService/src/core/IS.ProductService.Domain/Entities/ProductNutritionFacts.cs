@@ -9,30 +9,16 @@ public class ProductNutritionFacts : BaseEntity
 {
     public string ProductId { get; set; }
     public string ServingSize { get; set; } = "100g/ml";
-    public string PerPortion { get; set; } 
+    public string PerPortion { get; set; }
+    public DateTime LastUpdatedAt { get; set; } = DateTime.UtcNow;
 
-    /// Kalori (kcal)
-    public double? Calories { get; set; }
-
-    /// Toplam Yağ (g)
-    public double? Fat { get; set; }
-
-    /// Doymuş Yağ (g) (Toplam Yağın bir parçası)
-    public double? SaturatedFat { get; set; }
-
-    /// Trans Yağ (g) (Toplam Yağın bir parçası)
-    public double? TransFat { get; set; }
-
-    /// Toplam Karbonhidrat (g)
-    public double? Carbohydrate { get; set; }
-
-    /// Lif (g) 
-    public double? Fibre { get; set; }
-
-    /// Toplam Şeker (g) (Toplam Karbonhidratın bir parçası)
-    public double? Sugars { get; set; }
-
-    /// Protein (g)
+    public double? Calories { get; set; }       /// Kalori (kcal)
+    public double? Fat { get; set; }            /// Toplam Yağ (g)
+    public double? SaturatedFat { get; set; }   /// Doymuş Yağ (g) (Toplam Yağın bir parçası)
+    public double? TransFat { get; set; }       /// Trans Yağ (g) (Toplam Yağın bir parçası)
+    public double? Carbohydrate { get; set; }   /// Toplam Karbonhidrat (g)
+    public double? Fibre { get; set; }          /// Lif (g) 
+    public double? Sugars { get; set; }         /// Toplam Şeker (g) (Toplam Karbonhidratın bir parçası)
     public double? Protein { get; set; }
 
     [BsonExtraElements]

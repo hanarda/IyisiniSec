@@ -16,6 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\src\infrastructure\IS.ProductService.Infrastructure\IS.ProductService.Infrastructure.csproj" />
     <ProjectReference Include="..\src\infrastructure\IS.ProductService.Persistence\IS.ProductService.Persistence.csproj" />
   </ItemGroup>
 

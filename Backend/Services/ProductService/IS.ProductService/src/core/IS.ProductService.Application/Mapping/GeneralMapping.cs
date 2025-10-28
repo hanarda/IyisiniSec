@@ -1,8 +1,11 @@
 ﻿using AutoMapper;
+using IS.ProductService.Application.Dtos;
 using IS.ProductService.Application.Features.CQRS.Brand.Commands;
 using IS.ProductService.Application.Features.CQRS.Brand.Results;
 using IS.ProductService.Application.Features.CQRS.Category.Commands;
 using IS.ProductService.Application.Features.CQRS.Category.Results;
+using IS.ProductService.Application.Features.CQRS.Ingredients.Command;
+using IS.ProductService.Application.Features.CQRS.NutritionFacts.Command;
 using IS.ProductService.Application.Features.CQRS.Product.Results;
 using IS.ProductService.Domain.Entities;
 using System;
@@ -17,7 +20,6 @@ namespace IS.ProductService.Application.Mapping
     {
         public GeneralMapping()
         {
-            CreateMap<Brand, CreateBrandCommand>().ReverseMap();
             CreateMap<Brand, GetAllBrandsQueryResult>().ReverseMap();
 
             CreateMap<Category, CreateCategoryCommand>().ReverseMap();
@@ -28,6 +30,18 @@ namespace IS.ProductService.Application.Mapping
 
             CreateMap<Product, GetProductByBarcodeQueryResult>().ReverseMap();
             CreateMap<Product, GetProductsByRecursiveCategoryIdQueryResult>().ReverseMap();
+
+            CreateMap<ProductIngredients, CreateProductIngredientsCommand>().ReverseMap();
+            CreateMap<ProductIngredients, UpdateProductIngredientsCommand>().ReverseMap();
+            CreateMap<ProductIngredients, CreateProductIngredientsDto>().ReverseMap();
+
+            CreateMap<ProductNutritionFacts, CreateProductNutritionFactsCommand>().ReverseMap();
+            CreateMap<ProductNutritionFacts, UpdateProductNutritionFactsCommand>().ReverseMap();
+            CreateMap<ProductNutritionFacts, CreateProductNutritionFactsDto>().ReverseMap();
+
+            CreateMap<ProductImage, CreateProductImageDto>().ReverseMap();
+
+            CreateMap<Ingredient, IngredientDto>().ReverseMap();
         }
     }
 }

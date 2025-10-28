@@ -13,6 +13,7 @@ namespace IS.ProductService.Domain.Entities
     {
         public string ProductId { get; set; }
         public List<Ingredient> Ingredients { get; set; }
+        public DateTime LastUpdatedAt { get; set; }
     }
 
     public class Ingredient

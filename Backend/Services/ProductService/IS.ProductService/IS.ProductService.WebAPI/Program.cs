@@ -3,11 +3,14 @@ using IS.ProductService.WebAPI.Endpoints;
 using Microsoft.EntityFrameworkCore;
 using IS.ProductService.Application;
 using IS.ProductService.Persistence;
+using IS.ProductService.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplicationLayerServices();
 builder.Services.AddPersistenceServices(builder.Configuration);
+builder.Services.AddInfrastructureServices();
+
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

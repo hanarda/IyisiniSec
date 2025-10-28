@@ -22,8 +22,4 @@
     <ProjectReference Include="..\..\core\IS.ProductService.Domain\IS.ProductService.Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Repositories\NoSQL\" />
-  </ItemGroup>
-
 </Project>

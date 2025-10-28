@@ -16,8 +16,7 @@ namespace IS.ProductService.Domain.Snapshots
         public int Version { get; set; }
         public bool IsCurrent { get; set; }
 
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime CreatedAt { get; set; } 
         public List<Ingredient> Ingredients { get; set; } = new List<Ingredient>();
-        public DateTime LastUpdatedAt { get; set; } = DateTime.UtcNow;
     }
 }

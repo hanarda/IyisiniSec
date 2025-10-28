@@ -14,12 +14,19 @@ namespace IS.ProductService.Persistence.Context
     {
         private readonly IMongoDatabase _database;
         private readonly MongoDbSettings _settings;
+
+        public IMongoClient Client { get; }
         public MongoDbContext(IOptions<MongoDbSettings> mongoDbSettings)
         {
             _settings = mongoDbSettings.Value; // Ayarları sınıf genelinde sakla
 
-            var client = new MongoClient(_settings.ConnectionString);
-            _database = client.GetDatabase(_settings.DatabaseName);
+            Client = new MongoClient(_settings.ConnectionString);
+            _database = Client.GetDatabase(_settings.DatabaseName);
+        }
+
+        public IMongoCollection<T> GetCollection<T>() where T : class
+        {
+            return _database.GetCollection<T>(typeof(T).Name);
         }
 
         public IMongoCollection<ProductIngredients> ProductIngredients

@@ -76,6 +76,9 @@ namespace IS.ProductService.Persistence.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("IsFinal")
+                        .HasColumnType("boolean");
+
                     b.Property<decimal?>("Price")
                         .HasColumnType("numeric");
 
