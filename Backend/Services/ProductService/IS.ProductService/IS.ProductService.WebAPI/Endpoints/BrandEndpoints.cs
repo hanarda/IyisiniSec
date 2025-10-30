@@ -1,15 +1,38 @@
-﻿namespace IS.ProductService.WebAPI.Endpoints
+﻿using IS.ProductService.Application.Features.CQRS.Brand.Commands;
+using IS.ProductService.Application.Features.CQRS.Brand.Queries;
+using MediatR;
+using Microsoft.AspNetCore.Components.Forms;
+
+namespace IS.ProductService.WebAPI.Endpoints
 {
     public static class BrandEndpoints
     {
         public static void MapBrandEndpoints(this IEndpointRouteBuilder app)
         {
             var brandGroup = app.MapGroup("/brands");
-            brandGroup.MapGet("/", () => "Get all brands");
-            brandGroup.MapGet("/{id}", (int id) => $"Get brand with ID {id}");
-            brandGroup.MapPost("/", () => "Create a new brand");
-            brandGroup.MapPut("/{id}", (int id) => $"Update brand with ID {id}");
-            brandGroup.MapDelete("/{id}", (int id) => $"Delete brand with ID {id}");
+
+
+            brandGroup.MapGet("/", async (IMediator _mediator) => 
+            {
+                var query = new GetAllBrandsQuery();
+                var brands = await _mediator.Send(query);
+
+                return Results.Ok(brands);
+            });
+
+            brandGroup.MapPost("/", async (CreateBrandCommand command, IMediator _mediator) => 
+            {
+                await _mediator.Send(command);
+
+                return Results.Ok();
+            });
+
+            brandGroup.MapDelete("/{id}", async (string id , IMediator _mediator )=> 
+            {
+                await _mediator.Send(new DeleteBrandCommand(id));
+
+                return Results.NoContent();
+            });
         }
     }
 }
