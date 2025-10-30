@@ -1,0 +1,51 @@
+# Binaries (go build çıktıları)
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Go mod / cache dosyaları
+/go.sum  
+/vendor/
+
+# IDE / Editor dosyaları
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Environment & config
+.env
+.env.*
+*.local
+
+# Logs & temp
+*.log
+*.tmp
+*.bak
+*.old
+*.cache
+coverage.out
+
+# Build / dist / output directories
+bin/
+build/
+dist/
+tmp/
+out/
+coverage/
+
+# AWS or cloud credentials (önemli!)
+.aws/
+*.pem
+*.key
+
+# Dependency managers (bazı özel durumlar)
+node_modules/
