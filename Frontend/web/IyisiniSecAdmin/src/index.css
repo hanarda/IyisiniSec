@@ -1,0 +1,27 @@
+@import "tailwindcss/preflight";
+@import "tailwindcss/utilities";
+
+/* Optional: reference for @apply / @utility usage */
+@reference "tailwindcss";
+
+/* Global base styles */
+:root {
+  --font-sans: system-ui, Avenir, Helvetica, Arial, sans-serif;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #F5EBE0; /* neutral (Keten Beji) */
+  color: #2D3A3A; /* text (Koyu Toprak) */
+}
+
+/* Custom Tailwind utility */
+@utility card {
+  @apply rounded-md shadow-sm;
+}
