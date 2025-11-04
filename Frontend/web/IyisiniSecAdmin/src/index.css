@@ -25,3 +25,27 @@ body {
 @utility card {
   @apply rounded-md shadow-sm;
 }
+
+/* Modal Animasyonları */
+@keyframes fadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes modalIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.17s cubic-bezier(0.4,0,0.2,1);
+}
+.animate-modal-in {
+  animation: modalIn 0.27s cubic-bezier(0.4,0,0.2,1);
+}

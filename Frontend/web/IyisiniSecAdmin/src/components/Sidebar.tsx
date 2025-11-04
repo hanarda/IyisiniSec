@@ -13,12 +13,12 @@ type Props = {
 };
 
 const items: Item[] = [
-	{ id: "categories", label: "Categories", href: "#", icon: (
+	{ id: "categories", label: "Categories", href: "/categories", icon: (
 		<svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 			<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7h18M3 12h18M3 17h18" />
 		</svg>
 	)},
-	{ id: "brands", label: "Brands", href: "#", icon: (
+	{ id: "brands", label: "Brands", href: "/brands", icon: (
 		<svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 			<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 13V7a2 2 0 00-2-2h-6M4 21v-7a2 2 0 012-2h12" />
 		</svg>
@@ -28,7 +28,7 @@ const items: Item[] = [
 			<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87M12 12a4 4 0 100-8 4 4 0 000 8z" />
 		</svg>
 	)},
-	{ id: "products", label: "Products", href: "#", icon: (
+	{ id: "products", label: "Products", href: "/products", icon: (
 		<svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 			<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7l9-4 9 4v10l-9 4-9-4V7z" />
 		</svg>
