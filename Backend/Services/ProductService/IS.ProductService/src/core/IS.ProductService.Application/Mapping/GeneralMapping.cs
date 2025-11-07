@@ -27,6 +27,7 @@ namespace IS.ProductService.Application.Mapping
             CreateMap<Category, GetAllChildCategoriesByParentIdQueryResult>().ReverseMap();
             CreateMap<Category, GetCategoryBreadcrumbQueryResult>().ReverseMap();
             CreateMap<Category, GetAllParentCategoriesQueryResult>().ReverseMap();
+            CreateMap<Category, GetAllCategoriesWithoutPagingQueryResult>().ReverseMap();
 
             CreateMap<Product, GetProductByBarcodeQueryResult>().ReverseMap();
             CreateMap<Product, GetProductsByRecursiveCategoryIdQueryResult>().ReverseMap();

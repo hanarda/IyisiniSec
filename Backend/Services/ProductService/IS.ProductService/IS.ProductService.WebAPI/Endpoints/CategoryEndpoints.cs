@@ -1,15 +1,59 @@
-﻿namespace IS.ProductService.WebAPI.Endpoints
+﻿using IS.ProductService.Application.Features.CQRS.Category.Commands;
+using IS.ProductService.Application.Features.CQRS.Category.Queries;
+using MediatR;
+
+namespace IS.ProductService.WebAPI.Endpoints
 {
     public static class CategoryEndpoints
     {
         public static void MapCategoryEndpoints(this IEndpointRouteBuilder app)
         {
             var categoryGroup = app.MapGroup("/categories");
-            categoryGroup.MapGet("/", () => "Get all categories");
-            categoryGroup.MapGet("/{id}", (int id) => $"Get category with ID {id}");
-            categoryGroup.MapPost("/", () => "Create a new category");
-            categoryGroup.MapPut("/{id}", (int id) => $"Update category with ID {id}");
-            categoryGroup.MapDelete("/{id}", (int id) => $"Delete category with ID {id}");
+
+            categoryGroup.MapGet("/main-categories", async (IMediator mediator, [AsParameters] GetAllParentCategoriesQuery query) =>
+            {
+                var result = await mediator.Send(query);
+                return Results.Ok(result);
+            });
+
+            categoryGroup.MapGet("/all", async (IMediator mediator) =>
+            {
+                var query = new GetAllCategoriesWithoutPagingQuery();
+                var result = await mediator.Send(query);
+                return Results.Ok(result);
+            });
+
+            categoryGroup.MapGet("/{parentId}/children", async (string parentId, IMediator mediator) =>
+            {
+                var query = new GetAllChildCategoriesByParentIdQuery(parentId);
+                var result = await mediator.Send(query);
+                return Results.Ok(result);
+            });
+
+            categoryGroup.MapGet("/{leafCategoryId}/breadcrumb", async (string leafCategoryId, IMediator mediator) =>
+            {
+                var query = new GetCategoryBreadcrumbQuery(leafCategoryId);
+                var result = await mediator.Send(query);
+                return Results.Ok(result);
+            });
+
+            categoryGroup.MapPost("/", async (CreateCategoryCommand command, IMediator _meaditor) => {
+                await _meaditor.Send(command);
+
+                return Results.Ok();
+            });
+
+            categoryGroup.MapPut("/", (UpdateCategoryCommand command, IMediator _mediator) => { 
+
+                _mediator.Send(command);
+                return Results.Ok();
+            });
+
+            categoryGroup.MapDelete("/{id}", (string id, IMediator _mediator) => { 
+                var query = new DeleteCategoryCommand(id);
+                _mediator.Send(query);
+
+            });
         }
     }
 }

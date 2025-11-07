@@ -2,7 +2,7 @@ import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 export const api = createApi({
   reducerPath: 'api',
-  baseQuery: fetchBaseQuery({ baseUrl: '/api' }), // Burayı kendi backend adresine göre güncelle
+  baseQuery: fetchBaseQuery({ baseUrl: import.meta.env.VITE_API_URL }), // .env'den alındı
   endpoints: () => ({}),
   tagTypes: ["Brand", "Category", "Product"],
 });

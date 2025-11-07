@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "HHeS2FDiYFA=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\Umutl\\Belgeler\\GitHub\\IyisiniSec\\Backend\\APIGateway\\IS.APIGateway\\IS.APIGateway.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Umutl\\.nuget\\packages\\system.io.hashing\\8.0.0\\system.io.hashing.8.0.0.nupkg.sha512",
+    "C:\\Users\\Umutl\\.nuget\\packages\\yarp.reverseproxy\\2.3.0\\yarp.reverseproxy.2.3.0.nupkg.sha512"
+  ],
+  "logs": []
+}
