@@ -81,109 +81,242 @@ const ProductsPage = () => {
   const handleAddProduct = (data: any) => {
     setOpenModal(false);
     // Burada RTK mutation ile submit edebilirsin
-    // console.log('Yeni ürün:', data);
   };
 
-  if (isLoading) return <div>Yükleniyor...</div>;
+  const handleDelete = (id: string) => {
+    if (confirm("Bu ürünü silmek istediğinizden emin misiniz?")) {
+      // Delete mutation buraya gelecek
+      console.log("Delete product:", id);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="text-text/60">Yükleniyor...</div>
+      </div>
+    );
+  }
 
   return (
-    <div className="bg-white rounded-lg shadow p-4">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-semibold">Ürünler</h2>
-        <button
-          className="bg-teal-600 text-white rounded px-4 py-2 hover:bg-teal-700 transition"
-          onClick={() => setOpenModal(true)}
-        >
-          + Ürün Ekle
-        </button>
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div className="mb-8">
+        <h1 className="text-3xl font-semibold text-text">Ürünler</h1>
+        <p className="text-text/60 mt-1">Ürünleri yönetin, detaylarını görüntüleyin ve düzenleyin.</p>
       </div>
-      <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Barcode</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ürün Adı</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fiyat</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Marka ID</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kategori ID</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Onaylı</th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {productList.map((product) => (
-              <React.Fragment key={product.id}>
-                <tr
-                  className="cursor-pointer hover:bg-gray-50 transition"
-                  onClick={() => setExpandedId(expandedId === product.id ? null : product.id)}
-                >
-                  <td className="px-4 py-4 whitespace-nowrap">{product.barcode}</td>
-                  <td className="px-4 py-4 whitespace-nowrap">{product.productName}</td>
-                  <td className="px-4 py-4 whitespace-nowrap">{product.price ?? '-'}</td>
-                  <td className="px-4 py-4 whitespace-nowrap">{product.brandId}</td>
-                  <td className="px-4 py-4 whitespace-nowrap">{product.categoryId}</td>
-                  <td className="px-4 py-4 whitespace-nowrap">{product.isFinal ? 'Evet' : 'Hayır'}</td>
-                </tr>
-                {expandedId === product.id && (
-                  <tr>
-                    <td colSpan={6} className="bg-gray-50 px-6 py-6">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {/* Sol: Ingredientler */}
-                        <div>
-                          <h4 className="text-md font-semibold mb-2">İçindekiler / Ingredients</h4>
-                          {(product.ingredients?.length ?? 0) > 0 ? (
-                            <ul className="list-disc pl-5">
-                              {product.ingredients!.map((ing, idx) => (
-                                <li key={idx}>
-                                  {ing.name}
-                                  {ing.eCode ? ` (E${ing.eCode})` : ''}
-                                  {typeof ing.percentage === 'number' &&
-                                    ` - %${ing.percentage}`}
-                                </li>
-                              ))}
-                            </ul>
-                          ) : (
-                            <div className="text-gray-400">Bilgi yok</div>
-                          )}
-                        </div>
-                        {/* Sağ: Nutrition Facts */}
-                        <div>
-                          <h4 className="text-md font-semibold mb-2">Besin Değerleri / Nutrition Facts</h4>
-                          {product.nutritionFacts ? (
-                            <div className="space-y-1">
-                              <div>Servis Boyutu: {product.nutritionFacts.servingSize}</div>
-                              <div>Kalori: {product.nutritionFacts.calories} kcal</div>
-                              <div>Yağ: {product.nutritionFacts.fat} g</div>
-                              <div>Doymuş Yağ: {product.nutritionFacts.saturatedFat} g</div>
-                              <div>Trans Yağ: {product.nutritionFacts.transFat} g</div>
-                              <div>Karbonhidrat: {product.nutritionFacts.carbohydrate} g</div>
-                              <div>Şeker: {product.nutritionFacts.sugars} g</div>
-                              <div>Lif: {product.nutritionFacts.fibre} g</div>
-                              <div>Protein: {product.nutritionFacts.protein} g</div>
-                              {/* Extra Fields */}
-                              {product.nutritionFacts.extraFields && Object.keys(product.nutritionFacts.extraFields).length > 0 && (
-                                <div className="mt-2">
-                                  <div className="font-semibold">Ekstra Besin Bilgileri:</div>
-                                  <ul className="list-disc pl-5">
-                                    {Object.entries(product.nutritionFacts.extraFields).map(([key, value]) => (
-                                      <li key={key}>{key}: {String(value)}</li>
-                                    ))}
-                                  </ul>
-                                </div>
-                              )}
-                            </div>
-                          ) : (
-                            <div className="text-gray-400">Bilgi yok</div>
-                          )}
-                        </div>
+
+      {/* Main Card */}
+      <div className="bg-white rounded-lg shadow-sm border border-primary/10 overflow-hidden">
+        {/* Card Header */}
+        <div className="px-6 py-4 border-b border-primary/10 flex items-center justify-between">
+          <div>
+            <h2 className="text-xl font-semibold text-text">Tüm Ürünler</h2>
+            <p className="text-sm text-text/60 mt-1">Toplam {productList.length} ürün</p>
+          </div>
+          <button
+            className="px-4 py-2 bg-[#52796F] text-white rounded-md hover:bg-[#3d5a52] transition-colors shadow-sm font-medium"
+            onClick={() => setOpenModal(true)}
+          >
+            + Ürün Ekle
+          </button>
+        </div>
+
+        {/* Table */}
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead className="bg-neutral/50">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-text/70 uppercase tracking-wider">
+                  Barcode
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-text/70 uppercase tracking-wider">
+                  Ürün Adı
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-text/70 uppercase tracking-wider">
+                  Fiyat
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-text/70 uppercase tracking-wider">
+                  Marka
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-text/70 uppercase tracking-wider">
+                  Kategori
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-text/70 uppercase tracking-wider">
+                  Durum
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-text/70 uppercase tracking-wider">
+                  İşlemler
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-primary/10">
+              {productList.map((product) => (
+                <React.Fragment key={product.id}>
+                  <tr className="hover:bg-neutral/30 transition-colors">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-text/80 font-mono">
+                      {product.barcode}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm font-medium text-text">{product.productName}</div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-text/70">
+                      {product.price ? `₺${product.price.toFixed(2)}` : '-'}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-text/70">
+                      {product.brandId}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-text/70">
+                      {product.categoryId}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span
+                        className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                          product.isFinal
+                            ? 'bg-[#52796F]/20 text-[#52796F]'
+                            : 'bg-accent/20 text-accent'
+                        }`}
+                      >
+                        {product.isFinal ? 'Onaylı' : 'Beklemede'}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => setExpandedId(expandedId === product.id ? null : product.id)}
+                          className="p-2 text-primary hover:bg-primary/10 rounded-md transition-colors"
+                          title="Detayları Göster"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                          </svg>
+                        </button>
+                        <button
+                          className="p-2 text-primary hover:bg-primary/10 rounded-md transition-colors"
+                          title="Düzenle"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                        </button>
+                        <button
+                          onClick={() => handleDelete(product.id)}
+                          className="p-2 text-red-500 hover:bg-red-50 rounded-md transition-colors"
+                          title="Sil"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
                       </div>
                     </td>
                   </tr>
-                )}
-              </React.Fragment>
-            ))}
-          </tbody>
-        </table>
+                  {expandedId === product.id && (
+                    <tr>
+                      <td colSpan={7} className="bg-neutral/20 px-6 py-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          {/* Sol: İçindekiler */}
+                          <div className="bg-white rounded-lg p-4 border border-primary/10">
+                            <h4 className="text-md font-semibold mb-3 text-text flex items-center gap-2">
+                              <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                              </svg>
+                              İçindekiler / Ingredients
+                            </h4>
+                            {(product.ingredients?.length ?? 0) > 0 ? (
+                              <ul className="space-y-2">
+                                {product.ingredients!.map((ing, idx) => (
+                                  <li key={idx} className="flex items-start gap-2 text-sm text-text/80">
+                                    <span className="text-primary mt-1">•</span>
+                                    <span>
+                                      <span className="font-medium">{ing.name}</span>
+                                      {ing.eCode && <span className="text-text/60"> (E{ing.eCode})</span>}
+                                      {typeof ing.percentage === 'number' && (
+                                        <span className="text-primary font-semibold"> - %{ing.percentage}</span>
+                                      )}
+                                    </span>
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : (
+                              <div className="text-text/40 text-sm">Bilgi yok</div>
+                            )}
+                          </div>
+
+                          {/* Sağ: Besin Değerleri */}
+                          <div className="bg-white rounded-lg p-4 border border-primary/10">
+                            <h4 className="text-md font-semibold mb-3 text-text flex items-center gap-2">
+                              <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                              </svg>
+                              Besin Değerleri / Nutrition Facts
+                            </h4>
+                            {product.nutritionFacts ? (
+                              <div className="space-y-2 text-sm">
+                                <div className="flex justify-between py-1 border-b border-primary/10">
+                                  <span className="text-text/70">Servis Boyutu:</span>
+                                  <span className="font-medium text-text">{product.nutritionFacts.servingSize}</span>
+                                </div>
+                                <div className="flex justify-between py-1">
+                                  <span className="text-text/70">Kalori:</span>
+                                  <span className="font-medium text-text">{product.nutritionFacts.calories} kcal</span>
+                                </div>
+                                <div className="flex justify-between py-1">
+                                  <span className="text-text/70">Yağ:</span>
+                                  <span className="font-medium text-text">{product.nutritionFacts.fat} g</span>
+                                </div>
+                                <div className="flex justify-between py-1 pl-4">
+                                  <span className="text-text/60 text-xs">Doymuş Yağ:</span>
+                                  <span className="text-text/80 text-xs">{product.nutritionFacts.saturatedFat} g</span>
+                                </div>
+                                <div className="flex justify-between py-1 pl-4">
+                                  <span className="text-text/60 text-xs">Trans Yağ:</span>
+                                  <span className="text-text/80 text-xs">{product.nutritionFacts.transFat} g</span>
+                                </div>
+                                <div className="flex justify-between py-1">
+                                  <span className="text-text/70">Karbonhidrat:</span>
+                                  <span className="font-medium text-text">{product.nutritionFacts.carbohydrate} g</span>
+                                </div>
+                                <div className="flex justify-between py-1 pl-4">
+                                  <span className="text-text/60 text-xs">Şeker:</span>
+                                  <span className="text-text/80 text-xs">{product.nutritionFacts.sugars} g</span>
+                                </div>
+                                <div className="flex justify-between py-1">
+                                  <span className="text-text/70">Lif:</span>
+                                  <span className="font-medium text-text">{product.nutritionFacts.fibre} g</span>
+                                </div>
+                                <div className="flex justify-between py-1">
+                                  <span className="text-text/70">Protein:</span>
+                                  <span className="font-medium text-text">{product.nutritionFacts.protein} g</span>
+                                </div>
+                                {product.nutritionFacts.extraFields && Object.keys(product.nutritionFacts.extraFields).length > 0 && (
+                                  <div className="mt-3 pt-3 border-t border-primary/10">
+                                    <div className="font-semibold text-xs text-text/70 mb-2">Ekstra Besin Bilgileri:</div>
+                                    {Object.entries(product.nutritionFacts.extraFields).map(([key, value]) => (
+                                      <div key={key} className="flex justify-between py-1">
+                                        <span className="text-text/60 text-xs">{key}:</span>
+                                        <span className="text-text/80 text-xs">{String(value)}</span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            ) : (
+                              <div className="text-text/40 text-sm">Bilgi yok</div>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
+
       <ProductModal
         open={openModal}
         onClose={() => setOpenModal(false)}

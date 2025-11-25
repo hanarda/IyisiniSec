@@ -1,4 +1,4 @@
-import React from "react"; // Artık useEffect, useRef, useState kullanılmadığı için bunlar kaldırılabilir.
+import React from "react";
 
 type Props = {
     title?: string;
@@ -6,10 +6,7 @@ type Props = {
     onToggleSidebar?: () => void;
 };
 
-const Navbar: React.FC<Props> = ({ title = "Admin", notifications = 0, onToggleSidebar }) => {
-    // isMenuOpen state, menuRef ve menuButtonRef artık kullanılmadığı için kaldırıldı.
-    // useEffect hook'u da açılır menüye özel olduğu için kaldırıldı.
-
+const Navbar: React.FC<Props> = ({ title = "İyisini Seç Admin", notifications = 0, onToggleSidebar }) => {
     return (
         <header className="w-full bg-white/90 backdrop-blur-sm border-b border-primary/20 shadow-sm">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -38,12 +35,12 @@ const Navbar: React.FC<Props> = ({ title = "Admin", notifications = 0, onToggleS
                             </svg>
                         </button>
 
-                        {/* Logo */}
+                        {/* Logo ve Title */}
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 flex items-center justify-center rounded-md bg-gradient-to-br from-[#52796F] to-[#354F52] text-white font-semibold shadow-md drop-shadow-sm">
                                 IS
                             </div>
-                            <h1 className="text-lg font-medium text-text">{title}</h1>
+                            <h1 className="text-lg font-semibold text-text">{title}</h1>
                         </div>
                     </div>
 
@@ -70,16 +67,15 @@ const Navbar: React.FC<Props> = ({ title = "Admin", notifications = 0, onToggleS
                             </svg>
 
                             {notifications > 0 && (
-                                <span className="absolute -top-1 -right-1 inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-semibold leading-none text-black rounded-full bg-accent shadow-md">
+                                <span className="absolute -top-1 -right-1 inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-semibold leading-none text-white rounded-full bg-[#52796F] shadow-md">
                                     {notifications}
                                 </span>
                             )}
                         </button>
 
-                        {/* Yeni ikonlar: Profil, Ayarlar, Logout */}
                         {/* Profil İkonu */}
                         <a
-                            href="#" // Gerçek profil sayfanızın linki
+                            href="#"
                             aria-label="Profile"
                             className="p-2 rounded-md text-primary hover:bg-secondary/20 transition"
                         >
@@ -90,7 +86,7 @@ const Navbar: React.FC<Props> = ({ title = "Admin", notifications = 0, onToggleS
 
                         {/* Ayarlar İkonu */}
                         <a
-                            href="#" // Gerçek ayarlar sayfanızın linki
+                            href="#"
                             aria-label="Settings"
                             className="p-2 rounded-md text-primary hover:bg-secondary/20 transition"
                         >
@@ -102,7 +98,7 @@ const Navbar: React.FC<Props> = ({ title = "Admin", notifications = 0, onToggleS
 
                         {/* Çıkış (Logout) İkonu */}
                         <button
-                            onClick={() => alert('Logging out')} // Çıkış fonksiyonunuzu buraya entegre edin
+                            onClick={() => alert('Logging out')}
                             aria-label="Logout"
                             className="p-2 rounded-md text-primary hover:bg-secondary/20 transition"
                         >

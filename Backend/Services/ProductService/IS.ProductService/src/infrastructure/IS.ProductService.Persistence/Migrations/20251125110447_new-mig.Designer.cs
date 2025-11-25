@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace IS.ProductService.Persistence.Migrations
 {
     [DbContext(typeof(PostgreDBContext))]
-    [Migration("20251028090151_mig-3")]
-    partial class mig3
+    [Migration("20251125110447_new-mig")]
+    partial class newmig
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

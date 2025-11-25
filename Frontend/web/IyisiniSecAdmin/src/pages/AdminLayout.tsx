@@ -14,7 +14,7 @@ const AdminLayout: React.FC<Props> = ({ children }) => {
 			<Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 			<div className="flex w-full">
 				<div className="flex-1 md:pl-64 flex flex-col">
-					<Navbar title="Dashboard" notifications={3} onToggleSidebar={() => setSidebarOpen(true)} />
+					<Navbar title="İyisini Seç" notifications={3} onToggleSidebar={() => setSidebarOpen(true)} />
 
 					<main className="flex-1 p-6">{children}</main>
 				</div>

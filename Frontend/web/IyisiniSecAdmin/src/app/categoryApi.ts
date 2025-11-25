@@ -19,11 +19,11 @@ export const categoryApi = api.injectEndpoints({
       query: () => '/categories',
       providesTags: ['Category'],
     }),
-    createCategory: builder.mutation<Category, CreateCategoryRequest>({
-      query: (body) => ({
+    createCategory: builder.mutation<Category, FormData>({
+      query: (formData) => ({
         url: '/categories',
         method: 'POST',
-        body,
+        body: formData,
       }),
       invalidatesTags: ['Category'],
     }),
