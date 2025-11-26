@@ -1,7 +1,9 @@
-﻿using IS.ProductService.Application.Dtos;
+﻿using IS.ProductService.Application.Abstractions;
+using IS.ProductService.Application.Dtos;
 using IS.ProductService.Application.Features.CQRS.Category.Commands;
 using IS.ProductService.Application.Features.CQRS.Category.Queries;
 using MediatR;
+using Microsoft.AspNetCore.Mvc;
 
 namespace IS.ProductService.WebAPI.Endpoints
 {
@@ -38,17 +40,22 @@ namespace IS.ProductService.WebAPI.Endpoints
                 return Results.Ok(result);
             });
 
-            categoryGroup.MapPost("/", async (CreateCategoryDto dto, IMediator _meaditor) => {
+            categoryGroup.MapPost("/", async ([FromForm] CreateCategoryDto dto, IMediator _meaditor, IImageService imageService) => {
+
+                var imageUrl = dto.ImageFile != null
+                    ? await imageService.UploadAsync(dto.ImageFile, "categories")
+                    : null;
 
                 var command = new CreateCategoryCommand {
                     CategoryName = dto.CategoryName,
                     ParentId = dto.ParentId,
-                    ImageUrl = null
+                    ImageUrl = imageUrl
                 };
+
                 await _meaditor.Send(command);
 
                 return Results.Ok();
-            });
+            }).DisableAntiforgery();
 
             categoryGroup.MapPut("/", (UpdateCategoryCommand command, IMediator _mediator) => { 
 

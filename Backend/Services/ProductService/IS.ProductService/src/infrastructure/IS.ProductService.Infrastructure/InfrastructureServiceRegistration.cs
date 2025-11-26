@@ -1,8 +1,12 @@
-﻿using IS.ProductService.Application.Abstractions;
-using IS.ProductService.Infrastructure.Jobs;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Amazon.Runtime;
+using Amazon.S3;
 using Hangfire;
 using Hangfire.Mongo;
+using IS.ProductService.Application.Abstractions;
+using IS.ProductService.Infrastructure.Jobs;
+using IS.ProductService.Infrastructure.Services;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +17,7 @@ namespace IS.ProductService.Infrastructure
 {
     public static class InfrastructureServiceRegistration
     {
-        public static void AddInfrastructureServices(this IServiceCollection services)
+        public static void AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
         {
             services.AddScoped<IProductCsvProcessor,ProductCsvProcessor>();
             services.AddScoped<IMongoDataProcessor, MongoDataProcessor>();
@@ -29,6 +33,23 @@ namespace IS.ProductService.Infrastructure
 
             //// 2. Hangfire Sunucusunu (Job'ları çalıştıran işçi) ekle
             //services.AddHangfireServer();
+
+
+            var r2Config = configuration.GetSection("R2Configuration");
+            var accessKey = r2Config["AccessKey"];
+            var secretKey = r2Config["SecretKey"];
+            var serviceUrl = $"https://{r2Config["AccountId"]}.r2.cloudflarestorage.com";
+
+            var s3Config = new AmazonS3Config
+            {
+                ServiceURL = serviceUrl,
+                AuthenticationRegion = "auto"
+            };
+
+            var credentials = new BasicAWSCredentials(accessKey, secretKey);
+
+            services.AddSingleton<IAmazonS3>(sp => new AmazonS3Client(credentials, s3Config));
+            services.AddScoped<IImageService, CloudflareImageService>();
 
         }
     }

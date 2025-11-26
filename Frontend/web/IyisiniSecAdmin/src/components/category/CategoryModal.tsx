@@ -37,14 +37,14 @@ const CategoryModal: React.FC<Props> = ({ open, onClose }) => {
     e.preventDefault();
     try {
       const formData = new FormData();
-      formData.append('categoryName', name);
+      formData.append('CategoryName', name);
       
       if (parentId) {
-        formData.append('parentId', parentId);
+        formData.append('ParentId', parentId);
       }
       
-      if (imageFile && !parentId) {
-        formData.append('imageFile', imageFile);
+      if (imageFile) {
+        formData.append('ImageFile', imageFile);
       }
 
       await createCategory(formData).unwrap();
@@ -61,9 +61,6 @@ const CategoryModal: React.FC<Props> = ({ open, onClose }) => {
   };
 
   const errorMessage = error ? (error as any).data?.message || "Bir hata oluştu" : null;
-
-  // Ana kategori mi kontrol et (parentId yoksa ana kategori)
-  const isMainCategory = !parentId;
 
   return (
     <div
@@ -115,16 +112,10 @@ const CategoryModal: React.FC<Props> = ({ open, onClose }) => {
                 placeholder="Üst kategori ID (boş bırakın = ana kategori)"
               />
             </label>
-            {isMainCategory && (
-              <p className="mt-1 text-xs text-primary">
-                ℹ️ Bu bir ana kategori olacak, görsel ekleyebilirsiniz
-              </p>
-            )}
           </div>
 
-          {/* Görsel Yükleme - Sadece Ana Kategoriler İçin */}
-          {isMainCategory && (
-            <div>
+          {/* Görsel Yükleme */}
+          <div>
               <label className="block mb-2">
                 <span className="text-sm font-medium text-text">
                   Kategori Görseli <span className="text-text/50 font-normal">(isteğe bağlı)</span>
@@ -173,8 +164,7 @@ const CategoryModal: React.FC<Props> = ({ open, onClose }) => {
                   </div>
                 )}
               </label>
-            </div>
-          )}
+          </div>
 
           {errorMessage && (
             <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md text-sm">

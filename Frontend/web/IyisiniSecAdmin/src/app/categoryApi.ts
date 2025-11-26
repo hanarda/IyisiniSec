@@ -10,13 +10,13 @@ export interface Category {
 export interface CreateCategoryRequest {
   categoryName: string;
   parentId?: string | null;
-  imageUrl?: string | null;
+  // Note: ImageFile is sent via FormData, not included in this interface
 }
 
 export const categoryApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getCategories: builder.query<Category[], void>({
-      query: () => '/categories',
+      query: () => '/categories/all',
       providesTags: ['Category'],
     }),
     createCategory: builder.mutation<Category, FormData>({
