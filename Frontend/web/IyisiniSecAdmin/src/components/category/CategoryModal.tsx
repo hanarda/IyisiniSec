@@ -1,17 +1,25 @@
 import React, { useState } from "react";
-import { useCreateCategoryMutation } from "../../app/categoryApi";
+import { useCreateCategoryMutation, useGetCategoriesQuery, useGetChildCategoriesQuery, type Category, type ParentCategories } from "../../app/categoryApi";
 
 type Props = {
   open: boolean;
   onClose: () => void;
 };
 
+interface CategoryLevel {
+  selectedId: string;
+  level: number;
+}
+
 const CategoryModal: React.FC<Props> = ({ open, onClose }) => {
   const [name, setName] = useState("");
-  const [parentId, setParentId] = useState("");
+  const [categoryPath, setCategoryPath] = useState<CategoryLevel[]>([]);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [createCategory, { isLoading, error }] = useCreateCategoryMutation();
+
+  // Fetch parent categories
+  const { data: parentCategories = [] } = useGetCategoriesQuery();
 
   if (!open) return null;
 
@@ -33,14 +41,33 @@ const CategoryModal: React.FC<Props> = ({ open, onClose }) => {
     setImagePreview(null);
   };
 
+  const handleCategorySelect = (selectedId: string, level: number) => {
+    if (!selectedId) {
+      // If cleared, remove this level and all subsequent levels
+      setCategoryPath(prev => prev.slice(0, level));
+    } else {
+      // Update the path up to this level
+      setCategoryPath(prev => {
+        const newPath = prev.slice(0, level);
+        newPath.push({ selectedId, level });
+        return newPath;
+      });
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       const formData = new FormData();
       formData.append('CategoryName', name);
       
-      if (parentId) {
-        formData.append('ParentId', parentId);
+      // Use the last selected category as parentId
+      const finalParentId = categoryPath.length > 0 
+        ? categoryPath[categoryPath.length - 1].selectedId 
+        : '';
+      
+      if (finalParentId) {
+        formData.append('ParentId', finalParentId);
       }
       
       if (imageFile) {
@@ -51,7 +78,7 @@ const CategoryModal: React.FC<Props> = ({ open, onClose }) => {
       
       // Reset form
       setName("");
-      setParentId("");
+      setCategoryPath([]);
       setImageFile(null);
       setImagePreview(null);
       onClose();
@@ -99,18 +126,32 @@ const CategoryModal: React.FC<Props> = ({ open, onClose }) => {
             </label>
           </div>
 
+          {/* Cascading Category Selectors */}
           <div>
             <label className="block mb-2">
               <span className="text-sm font-medium text-text">
-                Üst Kategori ID <span className="text-text/50 font-normal">(isteğe bağlı)</span>
+                Üst Kategori <span className="text-text/50 font-normal">(isteğe bağlı)</span>
               </span>
-              <input
-                type="text"
-                className="mt-1 block w-full px-3 py-2 border border-primary/20 rounded-md focus:outline-none focus:ring-2 focus:ring-[#52796F] focus:border-transparent transition-colors"
-                value={parentId}
-                onChange={e => setParentId(e.target.value)}
-                placeholder="Üst kategori ID (boş bırakın = ana kategori)"
+              
+              {/* Level 0: Parent Categories */}
+              <CategorySelector
+                level={0}
+                categories={parentCategories}
+                selectedId={categoryPath[0]?.selectedId || ''}
+                onSelect={handleCategorySelect}
+                placeholder="Ana kategori seçin"
               />
+
+              {/* Dynamic Child Category Selectors */}
+              {categoryPath.map((pathItem, index) => (
+                <ChildCategorySelector
+                  key={`level-${index}`}
+                  level={index + 1}
+                  parentId={pathItem.selectedId}
+                  selectedId={categoryPath[index + 1]?.selectedId || ''}
+                  onSelect={handleCategorySelect}
+                />
+              ))}
             </label>
           </div>
 
@@ -195,4 +236,81 @@ const CategoryModal: React.FC<Props> = ({ open, onClose }) => {
   );
 };
 
+// Helper component for category selection
+interface CategorySelectorProps {
+  level: number;
+  categories: ParentCategories[] | Category[];
+  selectedId: string;
+  onSelect: (selectedId: string, level: number) => void;
+  placeholder: string;
+}
+
+const CategorySelector: React.FC<CategorySelectorProps> = ({
+  level,
+  categories,
+  selectedId,
+  onSelect,
+  placeholder,
+}) => {
+  return (
+    <select
+      className="mt-2 block w-full px-3 py-2 border border-primary/20 rounded-md focus:outline-none focus:ring-2 focus:ring-[#52796F] focus:border-transparent transition-colors bg-white"
+      value={selectedId}
+      onChange={(e) => onSelect(e.target.value, level)}
+    >
+      <option value="">{placeholder}</option>
+      {categories.map((cat) => (
+        <option key={cat.id} value={cat.id}>
+          {cat.categoryName}
+        </option>
+      ))}
+    </select>
+  );
+};
+
+// Helper component for child category selection
+interface ChildCategorySelectorProps {
+  level: number;
+  parentId: string;
+  selectedId: string;
+  onSelect: (selectedId: string, level: number) => void;
+}
+
+const ChildCategorySelector: React.FC<ChildCategorySelectorProps> = ({
+  level,
+  parentId,
+  selectedId,
+  onSelect,
+}) => {
+  const { data: childCategories = [], isLoading } = useGetChildCategoriesQuery(parentId);
+
+  if (isLoading) {
+    return (
+      <div className="mt-2 block w-full px-3 py-2 border border-primary/20 rounded-md bg-neutral/30 text-text/50">
+        Yükleniyor...
+      </div>
+    );
+  }
+
+  if (childCategories.length === 0) {
+    return null; // No children, don't show selector
+  }
+
+  return (
+    <select
+      className="mt-2 block w-full px-3 py-2 border border-primary/20 rounded-md focus:outline-none focus:ring-2 focus:ring-[#52796F] focus:border-transparent transition-colors bg-white"
+      value={selectedId}
+      onChange={(e) => onSelect(e.target.value, level)}
+    >
+      <option value="">Alt kategori seçin</option>
+      {childCategories.map((cat) => (
+        <option key={cat.id} value={cat.id}>
+          {cat.categoryName}
+        </option>
+      ))}
+    </select>
+  );
+};
+
 export default CategoryModal;
+

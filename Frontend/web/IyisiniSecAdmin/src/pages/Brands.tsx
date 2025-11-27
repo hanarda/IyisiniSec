@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import BrandModal from "../components/brand/BrandModal";
 import { useGetBrandsQuery } from "../app/brandApi";
 
@@ -7,12 +7,20 @@ const BrandsPage = () => {
   const [page, setPage] = useState(1);
   const [pageSize] = useState(10);
 
-  // Fetch brands from API
-  const { data: brands, isLoading, error } = useGetBrandsQuery();
+  // Fetch brands from API with server-side pagination
+  const { data: brands, isLoading, error } = useGetBrandsQuery({
+    currentPage: page,
+    size: pageSize,
+  });
 
-  // Client-side pagination
-  const paginatedData = brands?.slice((page - 1) * pageSize, page * pageSize) || [];
-  const totalPages = Math.ceil((brands?.length || 0) / pageSize);
+  // Backend returns Brand[] directly for the current page
+  const displayBrands = brands || [];
+  
+  // For pagination display - backend handles pagination, we just show current page
+  // Note: We don't have total count from backend, so we estimate based on results
+  const hasNextPage = displayBrands.length === pageSize;
+  const hasPrevPage = page > 1;
+
 
   const handleDelete = (id: string | number) => {
     if (confirm("Bu markayı silmek istediğinizden emin misiniz?")) {
@@ -36,7 +44,7 @@ const BrandsPage = () => {
           <div>
             <h2 className="text-xl font-semibold text-text">Tüm Markalar</h2>
             <p className="text-sm text-text/60 mt-1">
-              {isLoading ? "Yükleniyor..." : `Toplam ${brands?.length || 0} marka`}
+              {isLoading ? "Yükleniyor..." : `Sayfa ${page} - ${displayBrands.length} marka gösteriliyor`}
             </p>
           </div>
           <button
@@ -95,14 +103,14 @@ const BrandsPage = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-primary/10">
-                  {paginatedData.length === 0 ? (
+                  {displayBrands.length === 0 ? (
                     <tr>
                       <td colSpan={3} className="px-6 py-12 text-center text-sm text-text/60">
                         Henüz marka bulunmuyor. Yeni marka eklemek için yukarıdaki butonu kullanın.
                       </td>
                     </tr>
                   ) : (
-                    paginatedData.map((row) => (
+                    displayBrands.map((row) => (
                       <tr key={row.id} className="hover:bg-neutral/30 transition-colors">
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-text/80">
                           {row.id}
@@ -139,21 +147,21 @@ const BrandsPage = () => {
             </div>
 
             {/* Pagination */}
-            {paginatedData.length > 0 && (
+            {displayBrands.length > 0 && (
               <div className="px-6 py-4 border-t border-primary/10 bg-neutral/30 flex justify-between items-center">
                 <div className="text-sm text-text/60">
-                  Sayfa {page} / {totalPages || 1}
+                  Sayfa {page} {hasNextPage ? '' : '(Son sayfa)'}
                 </div>
                 <div className="flex gap-2">
                   <button
-                    disabled={page === 1}
+                    disabled={!hasPrevPage}
                     className="px-4 py-2 bg-white border border-primary/20 rounded-md text-sm font-medium text-text hover:bg-neutral/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     onClick={() => setPage((p) => Math.max(p - 1, 1))}
                   >
                     Geri
                   </button>
                   <button
-                    disabled={page >= totalPages}
+                    disabled={!hasNextPage}
                     className="px-4 py-2 bg-white border border-primary/20 rounded-md text-sm font-medium text-text hover:bg-neutral/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     onClick={() => setPage((p) => p + 1)}
                   >

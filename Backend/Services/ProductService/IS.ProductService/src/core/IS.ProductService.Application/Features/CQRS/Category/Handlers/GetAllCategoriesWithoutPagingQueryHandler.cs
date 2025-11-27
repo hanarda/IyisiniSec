@@ -2,6 +2,7 @@
 using IS.ProductService.Application.Features.CQRS.Category.Queries;
 using IS.ProductService.Application.Features.CQRS.Category.Results;
 using IS.ProductService.Application.IRepositories.SQL;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -11,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace IS.ProductService.Application.Features.CQRS.Category.Handlers
 {
-    public class GetAllCategoriesWithoutPagingQueryHandler
+    public class GetAllCategoriesWithoutPagingQueryHandler: IRequestHandler<GetAllCategoriesWithoutPagingQuery, List<GetAllCategoriesWithoutPagingQueryResult>>
     {
         private readonly IReadRepositorySQL<IS.ProductService.Domain.Entities.Category> readRepository;
         private readonly IMapper _mapper;

@@ -10,7 +10,6 @@ namespace IS.ProductService.Application.Features.CQRS.Category.Queries
 {
     public class GetAllParentCategoriesQuery : IRequest<List<GetAllParentCategoriesQueryResult>>
     {
-        public int CurrentPage { get; set; }
-        public int Size { get; set; }   
+
     }
 }

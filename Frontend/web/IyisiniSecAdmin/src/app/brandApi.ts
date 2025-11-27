@@ -9,10 +9,19 @@ export interface CreateBrandRequest {
   brandName: string;
 }
 
+export interface GetBrandsParams {
+  currentPage: number;
+  size: number;
+}
+
+
 export const brandApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    getBrands: builder.query<Brand[], void>({
-      query: () => '/brands',
+    getBrands: builder.query<Brand[], GetBrandsParams>({
+      query: ({ currentPage, size }) => ({
+        url: '/brands',
+        params: { CurrentPage: currentPage, Size: size },
+      }),
       providesTags: ['Brand'],
     }),
     createBrand: builder.mutation<Brand, CreateBrandRequest>({

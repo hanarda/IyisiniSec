@@ -4,6 +4,11 @@ export interface Category {
   id: string | number;
   categoryName: string;
   parentId?: string | number | null;
+}
+
+export interface ParentCategories {
+  id: string | number;
+  categoryName: string;
   imageUrl?: string | null;
 }
 
@@ -15,8 +20,12 @@ export interface CreateCategoryRequest {
 
 export const categoryApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    getCategories: builder.query<Category[], void>({
-      query: () => '/categories/all',
+    getCategories: builder.query<ParentCategories[], void>({
+      query: () => '/categories/allparents',
+      providesTags: ['Category'],
+    }),
+    getChildCategories: builder.query<Category[], string | number>({
+      query: (parentId) => `/categories/${parentId}/children`,
       providesTags: ['Category'],
     }),
     createCategory: builder.mutation<Category, FormData>({
@@ -31,4 +40,4 @@ export const categoryApi = api.injectEndpoints({
   overrideExisting: false,
 });
 
-export const { useGetCategoriesQuery, useCreateCategoryMutation } = categoryApi;
+export const { useGetCategoriesQuery, useGetChildCategoriesQuery, useCreateCategoryMutation } = categoryApi;

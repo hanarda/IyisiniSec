@@ -12,9 +12,14 @@ namespace IS.ProductService.WebAPI.Endpoints
             var brandGroup = app.MapGroup("/brands");
 
 
-            brandGroup.MapGet("/", async (IMediator _mediator) => 
+            brandGroup.MapGet("/", async (IMediator _mediator, int currentPage = 1, int size = 10) => 
             {
-                var query = new GetAllBrandsQuery();
+                var query = new GetAllBrandsQuery
+                {
+                    CurrentPage = currentPage,
+                    Size = size
+                };
+
                 var brands = await _mediator.Send(query);
 
                 return Results.Ok(brands);

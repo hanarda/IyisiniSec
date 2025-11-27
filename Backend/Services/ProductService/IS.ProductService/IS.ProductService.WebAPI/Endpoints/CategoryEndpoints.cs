@@ -26,6 +26,14 @@ namespace IS.ProductService.WebAPI.Endpoints
                 return Results.Ok(result);
             });
 
+            categoryGroup.MapGet("/allparents", async (IMediator mediator) =>
+            {
+                var query = new GetAllParentCategoriesQuery();
+                var result = await mediator.Send(query);
+                return Results.Ok(result);
+            });
+
+
             categoryGroup.MapGet("/{parentId}/children", async (string parentId, IMediator mediator) =>
             {
                 var query = new GetAllChildCategoriesByParentIdQuery(parentId);
