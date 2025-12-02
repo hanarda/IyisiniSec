@@ -23,15 +23,15 @@ namespace IS.ProductService.Persistence
         public static void AddPersistenceServices(this IServiceCollection services, IConfiguration configuration)
         {
 
-
             services.AddDbContext<PostgreDBContext>(options =>
                 options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
 
-            var mongoSettings = configuration.GetSection("Mongo").Get<MongoDbSettings>();
-            services.AddSingleton(mongoSettings);
+            services.Configure<MongoDbSettings>(options =>
+            {
+                configuration.GetSection("Mongo").Bind(options);
+            });
+
             services.AddSingleton<MongoDbContext>();
-
-
 
             services.AddScoped(typeof(IWriteRepositorySQL<>), typeof(WriteRepositorySQL<>));
             services.AddScoped(typeof(IReadRepositorySQL<>), typeof(ReadRepositorySQL<>));

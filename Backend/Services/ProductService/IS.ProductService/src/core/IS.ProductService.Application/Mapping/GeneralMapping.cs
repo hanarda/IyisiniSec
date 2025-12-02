@@ -6,6 +6,7 @@ using IS.ProductService.Application.Features.CQRS.Category.Commands;
 using IS.ProductService.Application.Features.CQRS.Category.Results;
 using IS.ProductService.Application.Features.CQRS.Ingredients.Command;
 using IS.ProductService.Application.Features.CQRS.NutritionFacts.Command;
+using IS.ProductService.Application.Features.CQRS.Product.Commands;
 using IS.ProductService.Application.Features.CQRS.Product.Results;
 using IS.ProductService.Domain.Entities;
 using System;
@@ -31,6 +32,7 @@ namespace IS.ProductService.Application.Mapping
 
             CreateMap<Product, GetProductByBarcodeQueryResult>().ReverseMap();
             CreateMap<Product, GetProductsByRecursiveCategoryIdQueryResult>().ReverseMap();
+            CreateMap<Product, CreateAdminProductCommand>().ReverseMap();
 
             CreateMap<ProductIngredients, CreateProductIngredientsCommand>().ReverseMap();
             CreateMap<ProductIngredients, UpdateProductIngredientsCommand>().ReverseMap();
@@ -43,6 +45,7 @@ namespace IS.ProductService.Application.Mapping
             CreateMap<ProductImage, CreateProductImageDto>().ReverseMap();
 
             CreateMap<Ingredient, IngredientDto>().ReverseMap();
+
         }
     }
 }

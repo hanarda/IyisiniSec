@@ -12,7 +12,7 @@ namespace IS.ProductService.Domain.Entities
         public string Barcode { get; set; } = default!;
         public string ProductName { get; set; } = default!;
         public decimal? Price { get; set; }
-        public DateTime CreatedAt { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public bool IsFinal { get; set; }
 
         public string BrandId { get; set; } = default!;

@@ -1,86 +1,205 @@
 import React, { useState } from "react";
-import { useGetProductsQuery } from "../app/productApi";
+import { useGetProductsQuery, useCreateProductMutation, useGetProductIngredientsAndNutritionQuery, type CreateProductRequest } from "../app/productApi";
 import ProductModal from "../components/product/ProductModal";
 
-const staticProducts = [
-  {
-    id: "1",
-    barcode: "1234567890123",
-    productName: "Çikolatalı Gofret",
-    price: 13.95,
-    brandId: "b1",
-    categoryId: "c1",
-    isFinal: true,
-    ingredients: [
-      { name: "Şeker", percentage: 25 },
-      { name: "Süt Tozu" },
-      { name: "Kakao Kitlesi", eCode: "322" },
-    ],
-    nutritionFacts: {
-      servingSize: "30g",
-      perPortion: false,
-      calories: 145,
-      fat: 7,
-      saturatedFat: 4,
-      transFat: 0.1,
-      carbohydrate: 18,
-      sugars: 13,
-      fibre: 2,
-      protein: 1.5,
-      extraFields: { "Tuz": "0,15g", "Potasyum": "42mg" }
-    }
-  },
-  {
-    id: "2",
-    barcode: "9876543210987",
-    productName: "Fıstıklı Tablet Çikolata",
-    price: 25.50,
-    brandId: "b2",
-    categoryId: "c1",
-    isFinal: false,
-    ingredients: [
-      { name: "Fıstık", percentage: 15 },
-      { name: "Kakao Yağı", eCode: "476" },
-    ],
-    nutritionFacts: {
-      servingSize: "40g",
-      perPortion: false,
-      calories: 210,
-      fat: 12,
-      saturatedFat: 6,
-      transFat: 0,
-      carbohydrate: 22,
-      sugars: 16,
-      fibre: 1,
-      protein: 3,
-      extraFields: { "Vitamin C": "0.4mg" }
-    }
-  }
-];
+const ProductDetails = ({ productId }: { productId: string }) => {
+  const { data, isLoading, error } = useGetProductIngredientsAndNutritionQuery(productId);
 
-const brandOptions = [
-  { id: "b1", name: "Nesle" },
-  { id: "b2", name: "Eti" },
-  { id: "b3", name: "Ülker" },
-];
+  if (isLoading) return <div className="p-4 text-text/60">Yükleniyor...</div>;
+  if (error) return <div className="p-4 text-red-500">Detaylar yüklenemedi.</div>;
+  if (!data) return null;
 
-const categoryOptions = [
-  { id: "c1", name: "Çikolata" },
-  { id: "c2", name: "Bisküvi" },
-  { id: "c3", name: "Kuruyemiş" },
-];
+  const { ingredients, nutritionFacts } = data;
+
+  return (
+    <tr>
+      <td colSpan={7} className="bg-neutral/20 px-6 py-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Sol: İçindekiler */}
+          <div className="bg-white rounded-lg p-4 border border-primary/10">
+            <h4 className="text-md font-semibold mb-3 text-text flex items-center gap-2">
+              <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+              İçindekiler / Ingredients
+            </h4>
+            {(ingredients?.length ?? 0) > 0 ? (
+              <ul className="space-y-2">
+                {ingredients.map((ing, idx) => (
+                  <li key={idx} className="flex flex-col text-sm text-text/80">
+                    <div className="flex items-start gap-2">
+                      <span className="text-primary mt-1">•</span>
+                      <span>
+                        <span className="font-medium">{ing.name}</span>
+                        {ing.eCode && <span className="text-text/60"> (E{ing.eCode})</span>}
+                        {typeof ing.percentage === 'number' && (
+                          <span className="text-primary font-semibold"> - %{ing.percentage}</span>
+                        )}
+                      </span>
+                    </div>
+                    {ing.subIngredients && ing.subIngredients.length > 0 && (
+                      <ul className="pl-6 mt-1 space-y-1">
+                        {ing.subIngredients.map((sub, subIdx) => (
+                          <li key={subIdx} className="flex items-start gap-2 text-xs text-text/70">
+                            <span className="text-primary/60">-</span>
+                            <span>
+                              {sub.name}
+                              {sub.eCode && <span className="text-text/50"> (E{sub.eCode})</span>}
+                              {typeof sub.percentage === 'number' && (
+                                <span className="text-primary/80"> %{sub.percentage}</span>
+                              )}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="text-text/40 text-sm">Bilgi yok</div>
+            )}
+          </div>
+
+          {/* Sağ: Besin Değerleri */}
+          <div className="bg-white rounded-lg p-4 border border-primary/10">
+            <h4 className="text-md font-semibold mb-3 text-text flex items-center gap-2">
+              <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              Besin Değerleri / Nutrition Facts
+            </h4>
+            {nutritionFacts ? (
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between py-1 border-b border-primary/10">
+                  <span className="text-text/70">Servis Boyutu:</span>
+                  <span className="font-medium text-text">{nutritionFacts.servingSize}</span>
+                </div>
+                <div className="flex justify-between py-1">
+                  <span className="text-text/70">Kalori:</span>
+                  <span className="font-medium text-text">{nutritionFacts.calories} kcal</span>
+                </div>
+                <div className="flex justify-between py-1">
+                  <span className="text-text/70">Yağ:</span>
+                  <span className="font-medium text-text">{nutritionFacts.fat} g</span>
+                </div>
+                <div className="flex justify-between py-1 pl-4">
+                  <span className="text-text/60 text-xs">Doymuş Yağ:</span>
+                  <span className="text-text/80 text-xs">{nutritionFacts.saturatedFat} g</span>
+                </div>
+                <div className="flex justify-between py-1 pl-4">
+                  <span className="text-text/60 text-xs">Trans Yağ:</span>
+                  <span className="text-text/80 text-xs">{nutritionFacts.transFat} g</span>
+                </div>
+                <div className="flex justify-between py-1">
+                  <span className="text-text/70">Karbonhidrat:</span>
+                  <span className="font-medium text-text">{nutritionFacts.carbohydrate} g</span>
+                </div>
+                <div className="flex justify-between py-1 pl-4">
+                  <span className="text-text/60 text-xs">Şeker:</span>
+                  <span className="text-text/80 text-xs">{nutritionFacts.sugars} g</span>
+                </div>
+                <div className="flex justify-between py-1">
+                  <span className="text-text/70">Lif:</span>
+                  <span className="font-medium text-text">{nutritionFacts.fibre} g</span>
+                </div>
+                <div className="flex justify-between py-1">
+                  <span className="text-text/70">Protein:</span>
+                  <span className="font-medium text-text">{nutritionFacts.protein} g</span>
+                </div>
+                {nutritionFacts.extraFields && Object.keys(nutritionFacts.extraFields).length > 0 && (
+                  <div className="mt-3 pt-3 border-t border-primary/10">
+                    <div className="font-semibold text-xs text-text/70 mb-2">Ekstra Besin Bilgileri:</div>
+                    {Object.entries(nutritionFacts.extraFields).map(([key, value]) => (
+                      <div key={key} className="flex justify-between py-1">
+                        <span className="text-text/60 text-xs">{key}:</span>
+                        <span className="text-text/80 text-xs">{String(value)}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="text-text/40 text-sm">Bilgi yok</div>
+            )}
+          </div>
+        </div>
+      </td>
+    </tr>
+  );
+};
 
 const ProductsPage = () => {
-  const { data: products = [], isLoading, error } = useGetProductsQuery();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [size, setSize] = useState(10);
+  const { data: products = [], isLoading } = useGetProductsQuery({ currentPage, size });
+  const [createProduct] = useCreateProductMutation();
+  
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [openModal, setOpenModal] = useState(false);
 
-  // Statik veri fallback
-  const productList = (!isLoading && error) ? staticProducts : products;
+  const handleAddProduct = async (data: CreateProductRequest) => {
+    const formData = new FormData();
+    formData.append('Barcode', data.barcode);
+    formData.append('ProductName', data.productName);
+    if (data.price !== undefined) formData.append('Price', data.price.toString());
+    formData.append('BrandId', data.brandId);
+    formData.append('CategoryId', data.categoryId);
+    formData.append('IsFinal', data.isFinal.toString());
 
-  const handleAddProduct = (data: any) => {
-    setOpenModal(false);
-    // Burada RTK mutation ile submit edebilirsin
+    // Ingredients
+    if (data.ingredients && data.ingredients.ingredients) {
+        const appendIngredients = (ingredients: typeof data.ingredients.ingredients, prefix: string) => {
+            ingredients.forEach((ing, index) => {
+                const currentPrefix = `${prefix}[${index}]`;
+                formData.append(`${currentPrefix}.Name`, ing.name);
+                if (ing.percentage !== undefined) formData.append(`${currentPrefix}.Percentage`, ing.percentage.toString());
+                if (ing.eCode) formData.append(`${currentPrefix}.ECode`, ing.eCode);
+                
+                if (ing.subIngredients && ing.subIngredients.length > 0) {
+                    appendIngredients(ing.subIngredients, `${currentPrefix}.SubIngredients`);
+                }
+            });
+        };
+        appendIngredients(data.ingredients.ingredients, 'Ingredients.Ingredients');
+    }
+
+    // NutritionFacts
+    if (data.nutritionFacts) {
+        const nf = data.nutritionFacts;
+        formData.append('NutritionFacts.ServingSize', nf.servingSize);
+        formData.append('NutritionFacts.PerPortion', nf.perPortion.toString());
+        formData.append('NutritionFacts.Calories', nf.calories.toString());
+        formData.append('NutritionFacts.Fat', nf.fat.toString());
+        formData.append('NutritionFacts.SaturatedFat', nf.saturatedFat.toString());
+        formData.append('NutritionFacts.TransFat', nf.transFat.toString());
+        formData.append('NutritionFacts.Carbohydrate', nf.carbohydrate.toString());
+        formData.append('NutritionFacts.Sugars', nf.sugars.toString());
+        formData.append('NutritionFacts.Fibre', nf.fibre.toString());
+        formData.append('NutritionFacts.Protein', nf.protein.toString());
+        
+        if (nf.extraFields) {
+            Object.entries(nf.extraFields).forEach(([key, value], index) => {
+                 formData.append(`NutritionFacts.ExtraFields[${index}].Key`, key);
+                 formData.append(`NutritionFacts.ExtraFields[${index}].Value`, String(value));
+            });
+        }
+    }
+
+    // Images
+    if (data.images) {
+        data.images.forEach((file) => {
+            formData.append('Images', file);
+        });
+    }
+
+    try {
+      await createProduct(formData).unwrap();
+      setOpenModal(false);
+    } catch (err) {
+      console.error("Failed to create product", err);
+      alert("Ürün eklenirken bir hata oluştu.");
+    }
   };
 
   const handleDelete = (id: string) => {
@@ -112,7 +231,7 @@ const ProductsPage = () => {
         <div className="px-6 py-4 border-b border-primary/10 flex items-center justify-between">
           <div>
             <h2 className="text-xl font-semibold text-text">Tüm Ürünler</h2>
-            <p className="text-sm text-text/60 mt-1">Toplam {productList.length} ürün</p>
+            <p className="text-sm text-text/60 mt-1">Toplam {products.length} ürün</p>
           </div>
           <button
             className="px-4 py-2 bg-[#52796F] text-white rounded-md hover:bg-[#3d5a52] transition-colors shadow-sm font-medium"
@@ -151,7 +270,7 @@ const ProductsPage = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-primary/10">
-              {productList.map((product) => (
+              {products.map((product) => (
                 <React.Fragment key={product.id}>
                   <tr className="hover:bg-neutral/30 transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-text/80 font-mono">
@@ -213,107 +332,35 @@ const ProductsPage = () => {
                     </td>
                   </tr>
                   {expandedId === product.id && (
-                    <tr>
-                      <td colSpan={7} className="bg-neutral/20 px-6 py-6">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          {/* Sol: İçindekiler */}
-                          <div className="bg-white rounded-lg p-4 border border-primary/10">
-                            <h4 className="text-md font-semibold mb-3 text-text flex items-center gap-2">
-                              <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                              </svg>
-                              İçindekiler / Ingredients
-                            </h4>
-                            {(product.ingredients?.length ?? 0) > 0 ? (
-                              <ul className="space-y-2">
-                                {product.ingredients!.map((ing, idx) => (
-                                  <li key={idx} className="flex items-start gap-2 text-sm text-text/80">
-                                    <span className="text-primary mt-1">•</span>
-                                    <span>
-                                      <span className="font-medium">{ing.name}</span>
-                                      {ing.eCode && <span className="text-text/60"> (E{ing.eCode})</span>}
-                                      {typeof ing.percentage === 'number' && (
-                                        <span className="text-primary font-semibold"> - %{ing.percentage}</span>
-                                      )}
-                                    </span>
-                                  </li>
-                                ))}
-                              </ul>
-                            ) : (
-                              <div className="text-text/40 text-sm">Bilgi yok</div>
-                            )}
-                          </div>
-
-                          {/* Sağ: Besin Değerleri */}
-                          <div className="bg-white rounded-lg p-4 border border-primary/10">
-                            <h4 className="text-md font-semibold mb-3 text-text flex items-center gap-2">
-                              <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                              </svg>
-                              Besin Değerleri / Nutrition Facts
-                            </h4>
-                            {product.nutritionFacts ? (
-                              <div className="space-y-2 text-sm">
-                                <div className="flex justify-between py-1 border-b border-primary/10">
-                                  <span className="text-text/70">Servis Boyutu:</span>
-                                  <span className="font-medium text-text">{product.nutritionFacts.servingSize}</span>
-                                </div>
-                                <div className="flex justify-between py-1">
-                                  <span className="text-text/70">Kalori:</span>
-                                  <span className="font-medium text-text">{product.nutritionFacts.calories} kcal</span>
-                                </div>
-                                <div className="flex justify-between py-1">
-                                  <span className="text-text/70">Yağ:</span>
-                                  <span className="font-medium text-text">{product.nutritionFacts.fat} g</span>
-                                </div>
-                                <div className="flex justify-between py-1 pl-4">
-                                  <span className="text-text/60 text-xs">Doymuş Yağ:</span>
-                                  <span className="text-text/80 text-xs">{product.nutritionFacts.saturatedFat} g</span>
-                                </div>
-                                <div className="flex justify-between py-1 pl-4">
-                                  <span className="text-text/60 text-xs">Trans Yağ:</span>
-                                  <span className="text-text/80 text-xs">{product.nutritionFacts.transFat} g</span>
-                                </div>
-                                <div className="flex justify-between py-1">
-                                  <span className="text-text/70">Karbonhidrat:</span>
-                                  <span className="font-medium text-text">{product.nutritionFacts.carbohydrate} g</span>
-                                </div>
-                                <div className="flex justify-between py-1 pl-4">
-                                  <span className="text-text/60 text-xs">Şeker:</span>
-                                  <span className="text-text/80 text-xs">{product.nutritionFacts.sugars} g</span>
-                                </div>
-                                <div className="flex justify-between py-1">
-                                  <span className="text-text/70">Lif:</span>
-                                  <span className="font-medium text-text">{product.nutritionFacts.fibre} g</span>
-                                </div>
-                                <div className="flex justify-between py-1">
-                                  <span className="text-text/70">Protein:</span>
-                                  <span className="font-medium text-text">{product.nutritionFacts.protein} g</span>
-                                </div>
-                                {product.nutritionFacts.extraFields && Object.keys(product.nutritionFacts.extraFields).length > 0 && (
-                                  <div className="mt-3 pt-3 border-t border-primary/10">
-                                    <div className="font-semibold text-xs text-text/70 mb-2">Ekstra Besin Bilgileri:</div>
-                                    {Object.entries(product.nutritionFacts.extraFields).map(([key, value]) => (
-                                      <div key={key} className="flex justify-between py-1">
-                                        <span className="text-text/60 text-xs">{key}:</span>
-                                        <span className="text-text/80 text-xs">{String(value)}</span>
-                                      </div>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
-                            ) : (
-                              <div className="text-text/40 text-sm">Bilgi yok</div>
-                            )}
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
+                    <ProductDetails productId={product.id} />
                   )}
                 </React.Fragment>
               ))}
             </tbody>
           </table>
+        </div>
+        
+        {/* Pagination Controls */}
+        <div className="px-6 py-4 border-t border-primary/10 flex items-center justify-between bg-neutral/5">
+          <div className="text-sm text-text/60">
+            Sayfa {currentPage}
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+              className="px-3 py-1 text-sm border border-primary/20 rounded hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              Önceki
+            </button>
+            <button
+              onClick={() => setCurrentPage(p => p + 1)}
+              disabled={products.length < size}
+              className="px-3 py-1 text-sm border border-primary/20 rounded hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              Sonraki
+            </button>
+          </div>
         </div>
       </div>
 
@@ -321,8 +368,6 @@ const ProductsPage = () => {
         open={openModal}
         onClose={() => setOpenModal(false)}
         onSubmit={handleAddProduct}
-        brandOptions={brandOptions}
-        categoryOptions={categoryOptions}
       />
     </div>
   );

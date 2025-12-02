@@ -21,6 +21,7 @@ namespace IS.ProductService.Domain.Entities
         public string Name { get; set; } = default!;
         public decimal? Percentage { get; set; }
         public string? ECode { get; set; }
+        public List<Ingredient>? SubIngredients { get; set; }
     }
 
 }

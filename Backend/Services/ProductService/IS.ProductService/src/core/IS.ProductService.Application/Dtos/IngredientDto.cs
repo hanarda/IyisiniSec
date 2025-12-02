@@ -11,5 +11,7 @@ namespace IS.ProductService.Application.Dtos
         public string Name { get; set; } = default!;
         public decimal? Percentage { get; set; }
         public string? ECode { get; set; }
+
+        public List<SubIngredientDto>? SubIngredients { get; set; }
     }
 }

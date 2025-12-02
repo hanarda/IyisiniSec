@@ -1,12 +1,44 @@
 import { api } from './api';
 
-export interface Ingredient {
+export interface SubIngredientDto {
   name: string;
   percentage?: number;
   eCode?: string;
 }
 
-export interface NutritionFacts {
+export interface IngredientDto {
+  name: string;
+  percentage?: number;
+  eCode?: string;
+  subIngredients?: SubIngredientDto[];
+}
+
+export interface ProductNutritionFactsDto {
+  servingSize: string;
+  perPortion: string;
+  calories?: number;
+  fat?: number;
+  saturatedFat?: number;
+  transFat?: number;
+  carbohydrate?: number;
+  fibre?: number;
+  sugars?: number;
+  protein?: number;
+  extraFields?: Record<string, any>;
+}
+
+export interface GetProductIngredientsAndNutritionQueryResult {
+  productId: string;
+  ingredients: IngredientDto[];
+  nutritionFacts: ProductNutritionFactsDto;
+}
+
+export interface CreateProductIngredientsDto {
+  productId?: string;
+  ingredients: IngredientDto[];
+}
+
+export interface CreateProductNutritionFactsDto {
   productId?: string;
   servingSize: string;
   perPortion: boolean;
@@ -18,7 +50,7 @@ export interface NutritionFacts {
   sugars: number;
   fibre: number;
   protein: number;
-  extraFields?: Record<string, any>;
+  extraFields: Record<string, any>;
 }
 
 export interface Product {
@@ -29,8 +61,8 @@ export interface Product {
   brandId: string;
   categoryId: string;
   isFinal: boolean;
-  ingredients?: Ingredient[];
-  nutritionFacts?: NutritionFacts;
+  ingredients?: IngredientDto[];
+  nutritionFacts?: CreateProductNutritionFactsDto;
 }
 
 export interface CreateProductRequest {
@@ -39,20 +71,33 @@ export interface CreateProductRequest {
   price?: number;
   brandId: string;
   categoryId: string;
-  isFinal?: boolean;
-  ingredients?: Ingredient[];
-  nutritionFacts?: NutritionFacts;
+  isFinal: boolean;
+  ingredients: CreateProductIngredientsDto;
+  nutritionFacts: CreateProductNutritionFactsDto;
+  images?: File[];
+}
+
+export interface GetProductsParams {
+  currentPage: number;
+  size: number;
 }
 
 export const productApi = api.injectEndpoints({
   endpoints: (builder) => ({
-    getProducts: builder.query<Product[], void>({
-      query: () => '/products',
+    getProducts: builder.query<Product[], GetProductsParams>({
+      query: ({ currentPage, size }) => ({
+        url: '/products',
+        params: { CurrentPage: currentPage, Size: size },
+      }),
       providesTags: ['Product'],
     }),
-    createProduct: builder.mutation<Product, CreateProductRequest>({
+    getProductIngredientsAndNutrition: builder.query<GetProductIngredientsAndNutritionQueryResult, string>({
+      query: (id) => `/products/${id}/ingredients-nutritions`,
+      providesTags: (_result, _error, id) => [{ type: 'Product', id }],
+    }),
+    createProduct: builder.mutation<Product, FormData>({
       query: (body) => ({
-        url: '/products',
+        url: '/products/admin',
         method: 'POST',
         body,
       }),
@@ -64,5 +109,6 @@ export const productApi = api.injectEndpoints({
 
 export const {
   useGetProductsQuery,
+  useGetProductIngredientsAndNutritionQuery,
   useCreateProductMutation
 } = productApi;

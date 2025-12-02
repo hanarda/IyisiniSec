@@ -12,15 +12,16 @@ export interface CreateBrandRequest {
 export interface GetBrandsParams {
   currentPage: number;
   size: number;
+  search?: string;
 }
 
 
 export const brandApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getBrands: builder.query<Brand[], GetBrandsParams>({
-      query: ({ currentPage, size }) => ({
+      query: ({ currentPage, size, search }) => ({
         url: '/brands',
-        params: { CurrentPage: currentPage, Size: size },
+        params: { CurrentPage: currentPage, Size: size, Search: search },
       }),
       providesTags: ['Brand'],
     }),
