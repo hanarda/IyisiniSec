@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("IS.APIGateway")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4fa099163c92957a3e95f146666d2701336f491b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+960b921ea007946dc42d2af8cd15c61d91261cfd")]
 [assembly: System.Reflection.AssemblyProductAttribute("IS.APIGateway")]
 [assembly: System.Reflection.AssemblyTitleAttribute("IS.APIGateway")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

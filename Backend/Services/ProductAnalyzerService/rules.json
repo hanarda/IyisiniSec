@@ -1,0 +1,52 @@
+[
+    {
+        "category_name": "Peynir",
+        "rules": [
+            {
+                "rule_name": "Koruyucu İçerir",
+                "rule_type": "BLACKLIST",
+                "target_field": "ingredients_text",
+                "logic_config": {
+                    "keywords": [
+                        "sorbat",
+                        "benzoat",
+                        "nitrit"
+                    ]
+                },
+                "explanation_template": "Ürün koruyucu madde içermektedir.",
+                "severity": "WARNING",
+                "source_reference": "Gıda Katkı Maddeleri Yönetmeliği"
+            },
+            {
+                "rule_name": "Yüksek Yağ Oranı",
+                "rule_type": "RANGE",
+                "target_field": "nutriments.fat",
+                "logic_config": {
+                    "min": 20
+                },
+                "explanation_template": "Bu peynir yüksek yağ oranına sahiptir (%20+).",
+                "severity": "INFO",
+                "source_reference": "Beslenme Rehberi"
+            }
+        ]
+    },
+    {
+        "category_name": "Genel",
+        "rules": [
+            {
+                "rule_name": "Palm Yağı Uyarısı",
+                "rule_type": "BLACKLIST",
+                "target_field": "ingredients_text",
+                "logic_config": {
+                    "keywords": [
+                        "palm",
+                        "hurma yağı"
+                    ]
+                },
+                "explanation_template": "Ürün palm yağı içermektedir.",
+                "severity": "WARNING",
+                "source_reference": "DSÖ Önerileri"
+            }
+        ]
+    }
+]
