@@ -14,7 +14,6 @@ namespace IS.ProductService.Application.Features.CQRS.Product.Results
         public decimal? Price { get; set; }
         public string BrandId { get; set; }
         public string CategoryId { get; set; }
-        public bool IsFinal { get; set; }
         public string? ImageUrl { get; set; }
     }
 }

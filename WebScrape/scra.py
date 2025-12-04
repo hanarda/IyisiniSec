@@ -20,8 +20,7 @@ wait = WebDriverWait(driver, 12)
 
 # Kategori dictionary'ini buraya koy (kendi listeni kullan)
 categories = {
-    "Zeytin": "https://www.migros.com.tr/zeytin-c-71",
-    # diğer kategoriler...
+    "Tereyağı": "https://www.migros.com.tr/tereyagi-c-413"
 }
 
 # ---------- YARDIMCI FONKSİYONLAR ----------

@@ -9,6 +9,6 @@ namespace IS.ProductService.Application.Features.CQRS.Product.Commands
 {
     public class CreateProductsWithCSVCommand : IRequest
     {
-        public Stream FileStream { get; set; }
+        public string FilePath { get; set; }
     }
 }

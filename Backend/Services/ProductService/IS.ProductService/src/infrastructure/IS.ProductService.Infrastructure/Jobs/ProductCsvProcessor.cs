@@ -1,137 +1,147 @@
-﻿using AutoMapper;
-using CsvHelper;
+﻿using CsvHelper;
 using IS.ProductService.Application.Abstractions;
+using IS.ProductService.Application.Dtos;
 using IS.ProductService.Application.IRepositories.NoSQL;
-using IS.ProductService.Application.IRepositories.Postgre;
 using IS.ProductService.Application.IRepositories.SQL;
 using IS.ProductService.Domain.Entities;
-using IS.ProductService.Domain.Snapshots;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Formats.Asn1;
+using Newtonsoft.Json;
 using System.Globalization;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IS.ProductService.Infrastructure.Jobs
 {
     public class ProductCsvProcessor : IProductCsvProcessor
     {
         private readonly IServiceScopeFactory _scopeFactory;
+        private readonly ILogger<ProductCsvProcessor> _logger;
 
-        public ProductCsvProcessor(IServiceScopeFactory scopeFactory)
+        public ProductCsvProcessor(IServiceScopeFactory scopeFactory, ILogger<ProductCsvProcessor> logger)
         {
             _scopeFactory = scopeFactory;
+            _logger = logger;
         }
 
-        public async Task ProcessFile(string filePath)
+        public async Task ProcessCsv(string filePath)
         {
-            throw new NotImplementedException();
-            // 1. Kapsam (Scope) Yarat
-            // Arka plan job'ları için DbContext/Repo'ları almak için bu şarttır
-            //using (var scope = _scopeFactory.CreateScope())
-            //{
-            //    var productRepo = scope.ServiceProvider.GetRequiredService<IWriteRepositorySQL<Domain.Entities.Product>>();
-            //    var imageRepo = scope.ServiceProvider.GetRequiredService<IWriteRepositorySQL<ProductImage>>();
+            using (var scope = _scopeFactory.CreateScope())
+            {
+                var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+                var mongoUnitOfWork = scope.ServiceProvider.GetRequiredService<IMongoUnitOfWork>();
+                var ingredientsRepo = scope.ServiceProvider.GetRequiredService<IWriteRepositoryNoSQL<ProductIngredients>>();
+                var nutritionRepo = scope.ServiceProvider.GetRequiredService<IWriteRepositoryNoSQL<ProductNutritionFacts>>();
 
-            //    var ingredientsRepo = scope.ServiceProvider.GetRequiredService<IWriteRepositoryNoSQL<ProductIngredients>>();
-            //    var nutritionRepo = scope.ServiceProvider.GetRequiredService<IWriteRepositoryNoSQL<ProductNutritionFacts>>();
-            //    var ingredientHistoryRepo = scope.ServiceProvider.GetRequiredService<IWriteRepositoryNoSQL<ProductIngredientsHistory>>();
-            //    var nutritionHistoryRepo = scope.ServiceProvider.GetRequiredService<IWriteRepositoryNoSQL<ProductNutritionFactsHistory>>();
+                var productsToCreate = new List<Product>();
+                var ingredientsToCreate = new List<ProductIngredients>();
+                var nutritionToCreate = new List<ProductNutritionFacts>();
 
-            //    var mongoUnitOfWork = scope.ServiceProvider.GetRequiredService<IMongoUnitOfWork>();
-            //    var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+                try
+                {
+                    using (var reader = new StreamReader(filePath))
+                    using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+                    {
+                        var records = csv.GetRecords<ProductCsvModel>();
 
-            //    var logger = scope.ServiceProvider.GetRequiredService<ILogger<ProductCsvProcessor>>();
-            //    var mapper = scope.ServiceProvider.GetRequiredService<IMapper>();
+                        foreach (var record in records)
+                        {
+                            var product = new Product
+                            {
+                                Barcode = record.Barcode,
+                                ProductName = record.ProductName,
+                                Price = record.Price,
+                                BrandId = record.BrandId,
+                                CategoryId = record.CategoryId,
+                                IsFinal = false,
+                                CreatedAt = DateTime.UtcNow
+                            };
+                            productsToCreate.Add(product);
 
-            //    // 2. CSV'yi Oku ve Hata Kontrolü Yap
-            //    var productsToCreate = new List<Domain.Entities.Product>();
-            //    var errorLogs = new List<string>();
-            //    int rowNumber = 1;
+                            // Parse Ingredients
+                            if (!string.IsNullOrEmpty(record.Ingredients))
+                            {
+                                try
+                                {
+                                    var ingredientsList = JsonConvert.DeserializeObject<List<Ingredient>>(record.Ingredients);
+                                    var productIngredients = new ProductIngredients
+                                    {
+                                        ProductId = product.Id,
+                                        Ingredients = ingredientsList,
+                                        LastUpdatedAt = DateTime.UtcNow
+                                    };
+                                    ingredientsToCreate.Add(productIngredients);
+                                }
+                                catch (Exception ex)
+                                {
+                                    _logger.LogError(ex, $"Error parsing ingredients for barcode {record.Barcode}");
+                                }
+                            }
 
-            //    using (var reader = new StreamReader(filePath))
-            //    using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
-            //    {
-            //        var records = csv.GetRecords<ProductCsvModel>(); // CSV modelinizi okuyun
+                            // Parse NutritionFacts
+                            if (!string.IsNullOrEmpty(record.NutritionFacts))
+                            {
+                                try
+                                {
+                                    var nutrition = JsonConvert.DeserializeObject<ProductNutritionFacts>(record.NutritionFacts);
+                                    if (nutrition != null)
+                                    {
+                                        nutrition.ProductId = product.Id;
+                                        nutrition.LastUpdatedAt = DateTime.UtcNow;
+                                        nutritionToCreate.Add(nutrition);
+                                    }
+                                }
+                                catch (Exception ex)
+                                {
+                                    _logger.LogError(ex, $"Error parsing nutrition facts for barcode {record.Barcode}");
+                                }
+                            }
+                        }
+                    }
 
-            //        foreach (var record in records)
-            //        {
-            //            rowNumber++;
-            //            try
-            //            {
-            //                // Validasyon ve map'leme
-            //                // Burada validasyon kütüphanesi (FluentValidation) kullanmak en iyisidir
-            //                if (string.IsNullOrWhiteSpace(record.ProductName))
-            //                    throw new Exception("Ürün adı boş olamaz.");
+                    if (productsToCreate.Any())
+                    {
+                        // 1. Save to SQL
+                        await unitOfWork.Products.AddRangeAsync(productsToCreate);
+                        await unitOfWork.SaveChangesAsync();
 
-            //                var newProduct = mapper.Map<Domain.Entities.Product>(record);
-            //                newProduct.Status = ProductStatus.Active;
-            //                productsToCreate.Add(newProduct);
-            //            }
-            //            catch (Exception ex)
-            //            {
-            //                // Hatalı satırı logla, ama işleme devam et
-            //                errorLogs.Add($"Satır {rowNumber}: {ex.Message}");
-            //            }
-            //        }
-            //    }
+                        // 2. Save to Mongo
+                        try
+                        {
+                            await mongoUnitOfWork.BeginTransactionAsync();
 
-            //    if (!productsToCreate.Any())
-            //    {
-            //        // Adm_notificationService.Notify(adminUserId, "CSV dosyasında işlenecek geçerli ürün bulunamadı.");
-            //        return;
-            //    }
+                            if (ingredientsToCreate.Any())
+                            {
+                                await ingredientsRepo.AddManyAsync(ingredientsToCreate, mongoUnitOfWork.Session);
+                            }
 
-            //    // 3. Postgre'ye TOPLU EKLEME (BULK INSERT)
-            //    // 10.000 satır için tek bir veritabanı işlemi
-            //    await productRepo.AddRangeAsync(productsToCreate);
-            //    await productRepo.SaveChangesAsync(); // Tek bir Postgre transaction'ı
+                            if (nutritionToCreate.Any())
+                            {
+                                await nutritionRepo.AddManyAsync(nutritionToCreate, mongoUnitOfWork.Session);
+                            }
 
-            //    // 4. Mongo'ya TOPLU EKLEME (BULK INSERT)
-            //    try
-            //    {
-            //        // Başarılıyla eklenen ürünlerin ID'lerini al
-            //        var successfulProductIds = productsToCreate.Select(p => p.Id).ToList();
-
-            //        // Mongo document listelerini hazırla
-            //        var ingredientsDocs = mapper.Map<List<ProductIngredients>>(productsToCreate);
-            //        var nutritionDocs = mapper.Map<List<ProductNutritionFacts>>(productsToCreate);
-            //        // ... History document'leri
-
-            //        // Listelerdeki ProductId'leri set et (eğer mapper yapmadıysa)
-            //        for (int i = 0; i < ingredientsDocs.Count; i++)
-            //        {
-            //            ingredientsDocs[i].ProductId = successfulProductIds[i];
-            //            nutritionDocs[i].ProductId = successfulProductIds[i];
-            //        }
-
-            //        // Tek bir Mongo Transaction'ı başlat
-            //        await uowNoSql.BeginTransactionAsync();
-
-            //        await ingredientsRepo.AddRangeAsync(ingredientsDocs);
-            //        await nutritionRepo.AddRangeAsync(nutritionDocs);
-            //        // ... diğer History repoları
-
-            //        await uowNoSql.CommitAsync();
-            //    }
-            //    catch (Exception ex)
-            //    {
-            //        await uowNoSql.AbortAsync();
-            //        logger.LogCritical(ex, "CSV Toplu İşlemi: Postgre başarılı AMA Mongo BAŞARISIZ OLDU. Toplu SAGA'yı manuel tetikle.");
-            //        // Burada da SAGA desenine ihtiyacınız var.
-            //        // Başarısız olan TÜM BATCH'i yeniden deneyecek TEK BİR job tetikleyebilirsiniz.
-            //        // _backgroundJobClient.Enqueue<IMongoBatchProcessor>(...);
-            //    }
-
-            //    // 5. Admin'i Bilgilendir
-            //    // _notificationService.Notify(adminUserId, 
-            //    //    $"{productsToCreate.Count} ürün başarıyla eklendi. {errorLogs.Count} satırda hata oluştu.", 
-            //    //    errorLogs);
-            //}
+                            await mongoUnitOfWork.CommitTransactionAsync();
+                        }
+                        catch (Exception ex)
+                        {
+                            await mongoUnitOfWork.AbortTransactionAsync();
+                            _logger.LogCritical(ex, "CSV Bulk Operation: SQL successful BUT Mongo FAILED. Manual compensation needed.");
+                            // In a real scenario, we might want to delete the SQL records or mark them as failed.
+                            // For now, logging critical error.
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error processing CSV file");
+                    throw;
+                }
+                finally
+                {
+                    if (File.Exists(filePath))
+                    {
+                        File.Delete(filePath);
+                    }
+                }
+            }
         }
     }
 }

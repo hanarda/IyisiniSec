@@ -8,6 +8,6 @@ namespace IS.ProductService.Application.Abstractions
 {
     public interface IProductCsvProcessor
     {
-        Task ProcessFile(string filePath);
+        Task ProcessCsv(string filePath);
     }
 }
