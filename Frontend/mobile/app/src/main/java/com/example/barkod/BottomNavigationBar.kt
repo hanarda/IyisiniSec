@@ -1,7 +1,20 @@
 package com.example.barkod
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
@@ -9,15 +22,24 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BottomNavigationBar(navController: NavController, currentDestination: String?) {
+fun BottomNavigationBar(
+    navController: NavController,
+    currentDestination: String?,
+    modifier: Modifier = Modifier,
+    cornerRadius: Dp = 0.dp
+) {
     val items = listOf(
         NavItem("home", "Ana Sayfa", Icons.Default.Home),
         NavItem("favorites", "Favoriler", Icons.Default.Favorite),
@@ -27,44 +49,102 @@ fun BottomNavigationBar(navController: NavController, currentDestination: String
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    NavigationBar(
-        containerColor = Color.White,
-        contentColor = Color(0xFF9E9E9E),
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(80.dp)
+            .shadow(elevation = 16.dp, shape = RoundedCornerShape(topStart = cornerRadius, topEnd = cornerRadius, bottomStart = cornerRadius, bottomEnd = cornerRadius)),
+        color = Color.White,
+        shape = RoundedCornerShape(cornerRadius),
         tonalElevation = 8.dp
     ) {
-        items.forEachIndexed { index, item ->
-            val isSelected = currentRoute == item.route
-            NavigationBarItem(
-                icon = {
-                    Icon(
-                        item.icon,
-                        contentDescription = item.title,
-                        tint = if (isSelected) Color(0xFF2ECC71) else Color(0xFF9E9E9E)
-                    )
-                },
-                label = {
-                    Text(
-                        item.title,
-                        color = if (isSelected) Color(0xFF2ECC71) else Color(0xFF9E9E9E)
-                    )
-                },
-                selected = isSelected,
-                onClick = {
-                    navController.navigate(item.route) {
-                        popUpTo(navController.graph.startDestinationId)
-                        launchSingleTop = true
+        Box(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Left Side Items
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    items.take(2).forEach { item ->
+                        BottomNavItem(
+                            item = item,
+                            isSelected = currentRoute == item.route,
+                            onItemClick = {
+                                navController.navigate(item.route) {
+                                    popUpTo(navController.graph.startDestinationId)
+                                    launchSingleTop = true
+                                }
+                            }
+                        )
                     }
-                },
+                }
+
+                // Spacer for FAB
+                Spacer(modifier = Modifier.size(80.dp))
+
+                // Right Side Items
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    items.takeLast(2).forEach { item ->
+                        BottomNavItem(
+                            item = item,
+                            isSelected = currentRoute == item.route,
+                            onItemClick = {
+                                navController.navigate(item.route) {
+                                    popUpTo(navController.graph.startDestinationId)
+                                    launchSingleTop = true
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+
+            // Integrated FAB
+            FloatingActionButton(
+                onClick = { navController.navigate("scanner") },
+                containerColor = Color(0xFF2ECC71), // Striking Green
+                contentColor = Color.White,
                 modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = if (index == 1 || index == 2) 0.dp else 8.dp)
-            )
+                    .align(Alignment.Center)
+                    .size(64.dp)
+                    .shadow(elevation = 8.dp, shape = CircleShape),
+                shape = CircleShape
+            ) {
+                Icon(
+                    Icons.Default.CameraAlt,
+                    contentDescription = "Barkod Okuma",
+                    modifier = Modifier.size(32.dp)
+                )
+            }
         }
+    }
+}
+
+@Composable
+fun BottomNavItem(
+    item: NavItem,
+    isSelected: Boolean,
+    onItemClick: () -> Unit
+) {
+    IconButton(onClick = onItemClick) {
+        Icon(
+            imageVector = item.icon,
+            contentDescription = item.title,
+            tint = if (isSelected) Color(0xFF2ECC71) else Color(0xFF9E9E9E),
+            modifier = Modifier.size(28.dp)
+        )
     }
 }
 
 data class NavItem(
     val route: String,
     val title: String,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector
+    val icon: ImageVector
 )
