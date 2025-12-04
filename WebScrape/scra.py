@@ -25,7 +25,7 @@ wait = WebDriverWait(driver, 20)
 
 # Kategoriler
 categories = {
-    "Zeytin": "https://www.migros.com.tr/zeytin-c-71"
+    "Tereyağı": "https://www.migros.com.tr/tereyagi-c-413"
 }
 
 # HARİÇ TUTULACAK MARKALAR

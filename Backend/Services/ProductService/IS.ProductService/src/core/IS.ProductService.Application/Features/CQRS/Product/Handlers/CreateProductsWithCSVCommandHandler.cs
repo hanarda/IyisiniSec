@@ -1,4 +1,6 @@
-﻿using IS.ProductService.Application.Features.CQRS.Product.Commands;
+﻿using Hangfire;
+using IS.ProductService.Application.Abstractions;
+using IS.ProductService.Application.Features.CQRS.Product.Commands;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -12,7 +14,8 @@ namespace IS.ProductService.Application.Features.CQRS.Product.Handlers
     {
         public Task Handle(CreateProductsWithCSVCommand request, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            BackgroundJob.Enqueue<IProductCsvProcessor>(x => x.ProcessCsv(request.FilePath));
+            return Task.CompletedTask;
         }
     }
 }

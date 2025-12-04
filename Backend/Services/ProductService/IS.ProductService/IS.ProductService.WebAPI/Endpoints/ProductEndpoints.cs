@@ -3,6 +3,7 @@ using IS.ProductService.Application.Abstractions;
 using IS.ProductService.Application.Dtos;
 using IS.ProductService.Application.Features.CQRS.Product.Commands;
 using IS.ProductService.Application.Features.CQRS.Product.Queries;
+using IS.ProductService.Application.Features.CQRS.ProductImages.Commands;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
@@ -59,9 +60,15 @@ namespace IS.ProductService.WebAPI.Endpoints
                 if (file == null || file.Length == 0)
                     return Results.BadRequest("No file uploaded.");
 
-                var command = new CreateProductsWithCSVCommand { FileStream = file.OpenReadStream() };
+                var tempFilePath = Path.GetTempFileName();
+                using (var stream = File.Create(tempFilePath))
+                {
+                    await file.CopyToAsync(stream);
+                }
+
+                var command = new CreateProductsWithCSVCommand { FilePath = tempFilePath };
                 await mediator.Send(command);
-                return Results.Ok();
+                return Results.Ok("File uploaded and processing started.");
             }).DisableAntiforgery();
 
             productGroup.MapGet("/", async ([AsParameters] GetAllProductsQuery query, IMediator mediator) =>
@@ -93,6 +100,22 @@ namespace IS.ProductService.WebAPI.Endpoints
                 var result = await mediator.Send(new GetProductsByRecursiveCategoryIdQuery(categoryId));
                 return Results.Ok(result);
             });
+
+            productGroup.MapGet("/pending", async ([AsParameters] GetPendingProductsQuery query, IMediator mediator) =>
+            {
+                var result = await mediator.Send(query);
+                return Results.Ok(result);
+            });
+
+            productGroup.MapPost("/{id}/images", async (string id, IFormFile file, IMediator mediator) =>
+            {
+                if (file == null || file.Length == 0)
+                    return Results.BadRequest("No file uploaded.");
+
+                var command = new UploadProductImageCommand { ProductId = id, Image = file };
+                await mediator.Send(command);
+                return Results.Ok();
+            }).DisableAntiforgery();
 
         }
     }

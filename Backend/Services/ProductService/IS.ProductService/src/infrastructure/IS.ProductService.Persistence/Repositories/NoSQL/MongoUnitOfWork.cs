@@ -13,8 +13,6 @@ namespace IS.ProductService.Persistence.Repositories.NoSQL
     {
         private readonly MongoDbContext _context;
         public IClientSessionHandle Session { get; private set; }
-
-        // DbContext'inizi enjekte edin (Singleton olmalı)
         public MongoUnitOfWork(MongoDbContext context)
         {
             _context = context;

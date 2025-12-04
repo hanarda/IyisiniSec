@@ -19,7 +19,7 @@ namespace IS.ProductService.Infrastructure
     {
         public static void AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
         {
-            services.AddScoped<IProductCsvProcessor,ProductCsvProcessor>();
+            services.AddScoped<IProductCsvProcessor, ProductCsvProcessor>();
             services.AddScoped<IMongoDataProcessor, MongoDataProcessor>();
 
             //services.AddHangfire(config => config

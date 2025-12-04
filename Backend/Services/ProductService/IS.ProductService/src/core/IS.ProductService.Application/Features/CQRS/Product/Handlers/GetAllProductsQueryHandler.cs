@@ -31,6 +31,7 @@ namespace IS.ProductService.Application.Features.CQRS.Product.Handlers
                 .OrderByDescending(p => p.CreatedAt)
                 .Skip((request.CurrentPage - 1) * request.Size)
                 .Take(request.Size)
+                .Where(p => p.IsFinal == true)
                 .ToListAsync(cancellationToken);
 
             return products.Select(p => new GetAllProductsQueryResult
@@ -41,7 +42,6 @@ namespace IS.ProductService.Application.Features.CQRS.Product.Handlers
                 Price = p.Price,
                 BrandId = p.BrandId,
                 CategoryId = p.CategoryId,
-                IsFinal = p.IsFinal,
                 ImageUrl = p.ProductImages.OrderBy(i => i.Order).FirstOrDefault()?.ImageUrl
             }).ToList();
         }
