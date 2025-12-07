@@ -1,7 +1,7 @@
 ﻿using Amazon.Runtime;
 using Amazon.S3;
 using Hangfire;
-using Hangfire.Mongo;
+using Hangfire.PostgreSql;
 using IS.ProductService.Application.Abstractions;
 using IS.ProductService.Infrastructure.Jobs;
 using IS.ProductService.Infrastructure.Services;
@@ -22,17 +22,23 @@ namespace IS.ProductService.Infrastructure
             services.AddScoped<IProductCsvProcessor, ProductCsvProcessor>();
             services.AddScoped<IMongoDataProcessor, MongoDataProcessor>();
 
-            //services.AddHangfire(config => config
-            //            .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
-            //            .UseSimpleAssemblyNameTypeSerializer()
-            //            .UseRecommendedSerializerSettings()
-            //            // Burası kritik: Job'ları nerede saklayacağınızı seçin.
-            //            // Projenizde Mongo/Postgre olduğu için onlar için olan paketleri kurun
-            //            // VEYA şimdilik test için MemoryStorage kullanın:
-            //            .UseMemoryStorage());
+            var connectionString = configuration.GetConnectionString("DefaultConnection");
+            services.AddHangfire(config =>
+            {
+                config
+                    .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+                    .UseSimpleAssemblyNameTypeSerializer()
+                    .UseRecommendedSerializerSettings()
+                    .UsePostgreSqlStorage(c => c.UseNpgsqlConnection(connectionString), 
+                        new PostgreSqlStorageOptions
+                        {
+                            SchemaName = "hangfire",
+                            PrepareSchemaIfNecessary = true,
+                            QueuePollInterval = TimeSpan.FromSeconds(5)
+                        });
+            });
 
-            //// 2. Hangfire Sunucusunu (Job'ları çalıştıran işçi) ekle
-            //services.AddHangfireServer();
+            services.AddHangfireServer();
 
 
             var r2Config = configuration.GetSection("R2Configuration");

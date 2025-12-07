@@ -216,7 +216,9 @@ def scrape_product_details(product_url):
                     if data.get("@type") == "Product":
                         barcode = data.get("gtin13") or data.get("gtin") or data.get("sku")
                 
-                if barcode: break
+                if barcode:
+                    barcode = str(barcode).strip()
+                    break
             except:
                 pass
     except Exception:
@@ -326,8 +328,9 @@ def main():
                 df[c] = None
         
         df = df[cols]
-        output_file = "migros_filtered_products.csv"
-        df.to_csv(output_file, index=False, encoding="utf-8-sig")
+        output_file = "newmigros_filtered_products.csv"
+        import csv
+        df.to_csv(output_file, index=False, encoding="utf-8-sig", quoting=csv.QUOTE_MINIMAL)
         print(f"İşlem tamamlandı. {len(results)} ürün {output_file} dosyasına kaydedildi.")
     else:
         print("Hiç veri çekilemedi.")
