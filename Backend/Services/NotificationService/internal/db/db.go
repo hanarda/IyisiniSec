@@ -15,38 +15,39 @@ type PostgresDb struct {
 	Db *gorm.DB
 }
 
-func GetDb(secrets map[string]string) (*gorm.DB, error) {
-	db, err := createDb(secrets)
+func GetDb() (*gorm.DB, error) {
+	db, err := createDb()
 	if err != nil {
 		return nil, err
 	}
 	return db, nil
 }
 
-func createDb(secrets map[string]string) (*gorm.DB, error) {
+func createDb() (*gorm.DB, error) {
 
-	if err := godotenv.Load(); err != nil {
-		log.Println("No .env file found: ", err)
-		// continue — environment variables may still be set elsewhere
+	// Try loading .env from multiple possible locations
+	envPath := "../../.env"
+	envLoaded := false
+	if err := godotenv.Load(envPath); err == nil {
+		envLoaded = true
 	}
 
-	dbHost := os.Getenv("DB_HOST")
-	dbPort := os.Getenv("DB_PORT")
+	if !envLoaded {
+		log.Println("No .env file found, using system environment variables")
+	}
 
-	connectionString := fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=require",
-		dbHost,
-		dbPort,
-		secrets["username"],
-		secrets["password"],
-		secrets["dbname"],
-	)
+	// Neon PostgreSQL connection URL from environment
+	databaseURL := os.Getenv("NEON_DB_URL")
+	if databaseURL == "" {
+		return nil, fmt.Errorf("NEON_DB_URL environment variable is not set")
+	}
 
-	db, err := gorm.Open(postgres.Open(connectionString), &gorm.Config{})
+	db, err := gorm.Open(postgres.Open(databaseURL), &gorm.Config{})
 	if err != nil {
 		return nil, fmt.Errorf("database connection failed: %w", err)
 	}
 
-	log.Println("✅ Database connected successfully")
+	log.Println("✅ Database connected successfully (Neon PostgreSQL)")
 	return db, nil
 }
 

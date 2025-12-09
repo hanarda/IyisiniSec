@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
+import ToastNotification from "../components/ToastNotification";
 
 type Props = {
 	children?: React.ReactNode;
@@ -19,6 +20,9 @@ const AdminLayout: React.FC<Props> = ({ children }) => {
 					<main className="flex-1 p-6">{children}</main>
 				</div>
 			</div>
+			
+			{/* Global Toast Notifications from WebSocket */}
+			<ToastNotification />
 		</div>
 	);
 };

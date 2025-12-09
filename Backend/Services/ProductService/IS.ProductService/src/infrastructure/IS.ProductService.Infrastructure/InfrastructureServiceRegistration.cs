@@ -5,6 +5,7 @@ using Hangfire.PostgreSql;
 using IS.ProductService.Application.Abstractions;
 using IS.ProductService.Infrastructure.Jobs;
 using IS.ProductService.Infrastructure.Services;
+using MassTransit;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -56,6 +57,16 @@ namespace IS.ProductService.Infrastructure
 
             services.AddSingleton<IAmazonS3>(sp => new AmazonS3Client(credentials, s3Config));
             services.AddScoped<IImageService, CloudflareImageService>();
+
+
+            services.AddMassTransit(configurator =>
+            {
+
+                configurator.UsingRabbitMq((context, cfg) =>
+                {
+                    cfg.Host(configuration["RabbitMQ"]);
+                });
+            });
 
         }
     }
