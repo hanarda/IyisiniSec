@@ -118,6 +118,24 @@ namespace IS.ProductService.Persistence.Migrations
                     b.ToTable("ProductImages");
                 });
 
+            modelBuilder.Entity("IS.ProductService.Domain.Entities.ProductVariants", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Barcode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ProductId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ProductVariants");
+                });
+
             modelBuilder.Entity("IS.ProductService.Domain.Entities.Product", b =>
                 {
                     b.HasOne("IS.ProductService.Domain.Entities.Brand", "Brand")
