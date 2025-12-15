@@ -1,9 +1,17 @@
+
+
 package com.example.barkod
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -90,6 +98,9 @@ fun AppNavigation() {
         label = "HorizontalPaddingAnimation"
     )
 
+    // ViewModel for Comparison
+    val comparisonViewModel = androidx.lifecycle.viewmodel.compose.viewModel<com.example.barkod.viewmodel.ComparisonViewModel>()
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -101,9 +112,12 @@ fun AppNavigation() {
         ) { innerPadding ->
             NavHost(
                 navController = navController,
-                startDestination = "home",
+                startDestination = "onboarding", // Start with onboarding
                 modifier = Modifier.padding(innerPadding)
             ) {
+                composable("onboarding") { OnboardingScreen(navController) }
+                composable("login") { LoginScreen(navController) }
+                composable("register") { RegisterScreen(navController) }
                 composable("home") { HomeScreen(navController) }
                 composable("favorites") { FavoritesScreen() }
                 composable("history") { HistoryScreen() }
@@ -117,18 +131,60 @@ fun AppNavigation() {
                     val barcode = backStackEntry.arguments?.getString("barcode") ?: ""
                     IngredientsDisplayScreen(barcode, navController)
                 }
-                composable("product_detail") { ProductScreen(navController) }
+                composable("product_detail") { 
+                    ProductScreen(navController, comparisonViewModel) 
+                }
+                composable("comparison_screen") {
+                    ComparisonScreen(navController, comparisonViewModel)
+                }
             }
         }
 
         // Custom Floating Bottom Navigation Bar
-        BottomNavigationBar(
-            navController = navController,
-            currentDestination = currentRoute,
+        // Hide bottom bar on auth screens and scanner
+        // Also check for null currentRoute to prevent flashing on app start
+        val showBottomBar = currentRoute != null && currentRoute !in listOf("onboarding", "login", "register", "scanner")
+        
+        val targetHorizontalPadding = if (isBottomBarVisible) 32.dp else 0.dp
+        val targetCornerRadius = if (isBottomBarVisible) 50.dp else 0.dp
+        val targetBottomPadding = if (isBottomBarVisible) 24.dp else 0.dp
+        
+        val animatedHorizontalPadding by animateDpAsState(
+            targetValue = targetHorizontalPadding,
+            label = "HorizontalPaddingAnimation"
+        )
+        
+        val animatedCornerRadius by animateDpAsState(
+            targetValue = targetCornerRadius,
+            label = "CornerRadiusAnimation"
+        )
+        
+        val animatedBottomPadding by animateDpAsState(
+            targetValue = targetBottomPadding,
+            label = "BottomPaddingAnimation"
+        )
+
+        androidx.compose.animation.AnimatedVisibility(
+            visible = showBottomBar,
+            enter = androidx.compose.animation.slideInVertically(
+                initialOffsetY = { it + 300 }, // Increased offset to ensure shadow and padding are completely off-screen
+                animationSpec = androidx.compose.animation.core.tween(durationMillis = 500, delayMillis = 300)
+            ), // Removed fadeIn to ensure shadow is visible immediately during slide
+            exit = androidx.compose.animation.slideOutVertically(
+                targetOffsetY = { it },
+                animationSpec = androidx.compose.animation.core.tween(durationMillis = 300)
+            ) + androidx.compose.animation.fadeOut(
+                animationSpec = androidx.compose.animation.core.tween(durationMillis = 300)
+            ),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = bottomPadding, start = horizontalPadding, end = horizontalPadding),
-            cornerRadius = cornerRadius
-        )
+                .padding(bottom = animatedBottomPadding, start = animatedHorizontalPadding, end = animatedHorizontalPadding)
+        ) {
+            BottomNavigationBar(
+                navController = navController,
+                currentDestination = currentRoute,
+                cornerRadius = animatedCornerRadius
+            )
+        }
     }
 }

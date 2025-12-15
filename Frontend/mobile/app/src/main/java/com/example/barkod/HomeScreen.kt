@@ -41,11 +41,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.barkod.data.model.ParentCategories
 import androidx.navigation.NavController
 
 @Composable
-fun HomeScreen(navController: NavController) {
+fun HomeScreen(
+    navController: NavController,
+    viewModel: com.example.barkod.viewmodel.HomeViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+) {
     val scrollState = rememberScrollState()
+    val categories by viewModel.categories.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsState()
+    val error by viewModel.error.collectAsState()
 
     Column(
         modifier = Modifier
@@ -122,6 +132,33 @@ fun HomeScreen(navController: NavController) {
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp
                     )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        // Categories Section
+        Text(
+            text = "Categories",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color(0xFF1E293B)
+        )
+        
+        Spacer(modifier = Modifier.height(16.dp))
+
+        if (isLoading) {
+            Text("Loading categories...", color = Color.Gray)
+        } else if (error != null) {
+            Text("Error: $error", color = Color.Red)
+        } else {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(horizontal = 4.dp)
+            ) {
+                items(categories) { category ->
+                    CategoryCard(category = category)
                 }
             }
         }
@@ -258,5 +295,38 @@ fun ProductCard(name: String, brand: String, color: Color, onClick: () -> Unit) 
                 color = Color(0xFF94A3B8)
             )
         }
+    }
+}
+
+@Composable
+fun CategoryCard(category: ParentCategories) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.width(80.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(60.dp)
+                .background(Color(0xFFF1F5F9), CircleShape) // Light Gray Circle
+                .padding(12.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            // Placeholder for category icon/image
+            // You can use Coil to load image from category.imageUrl if available
+             Text(
+                text = category.categoryName.take(1).uppercase(),
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF64748B)
+            )
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = category.categoryName,
+            fontSize = 12.sp,
+            color = Color(0xFF334155),
+            maxLines = 1,
+            fontWeight = FontWeight.Medium
+        )
     }
 }

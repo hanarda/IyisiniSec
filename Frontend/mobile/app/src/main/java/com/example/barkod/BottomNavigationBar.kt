@@ -51,9 +51,9 @@ fun BottomNavigationBar(
 
     Surface(
         modifier = modifier
-            .fillMaxWidth()
-            .height(80.dp)
-            .shadow(elevation = 16.dp, shape = RoundedCornerShape(topStart = cornerRadius, topEnd = cornerRadius, bottomStart = cornerRadius, bottomEnd = cornerRadius)),
+            .fillMaxWidth() // Ensure it fills width when padding is 0
+            .height(65.dp) // Reduced height
+            .shadow(elevation = 16.dp, shape = RoundedCornerShape(cornerRadius)),
         color = Color.White,
         shape = RoundedCornerShape(cornerRadius),
         tonalElevation = 8.dp
@@ -84,7 +84,7 @@ fun BottomNavigationBar(
                 }
 
                 // Spacer for FAB
-                Spacer(modifier = Modifier.size(80.dp))
+                Spacer(modifier = Modifier.size(60.dp)) // Reduced spacer
 
                 // Right Side Items
                 Row(
@@ -113,14 +113,14 @@ fun BottomNavigationBar(
                 contentColor = Color.White,
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .size(64.dp)
+                    .size(56.dp) // Reduced FAB size
                     .shadow(elevation = 8.dp, shape = CircleShape),
                 shape = CircleShape
             ) {
                 Icon(
                     Icons.Default.CameraAlt,
                     contentDescription = "Barkod Okuma",
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier.size(28.dp) // Reduced icon size
                 )
             }
         }
@@ -138,7 +138,7 @@ fun BottomNavItem(
             imageVector = item.icon,
             contentDescription = item.title,
             tint = if (isSelected) Color(0xFF2ECC71) else Color(0xFF9E9E9E),
-            modifier = Modifier.size(28.dp)
+            modifier = Modifier.size(24.dp) // Reduced size
         )
     }
 }
