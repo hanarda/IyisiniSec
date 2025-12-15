@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useUploadProductsCsvMutation } from '../app/productApi';
 
 interface UploadedImage {
   file: File;
@@ -15,6 +16,9 @@ const BulkOperationsPage = () => {
   // Images
   const [images, setImages] = useState<UploadedImage[]>([]);
   const [isUploading, setIsUploading] = useState(false);
+
+  // API Mutation
+  const [uploadProductsCsv, { isLoading: isUploadingCsv }] = useUploadProductsCsvMutation();
 
   // CSV Handlers
   const handleCsvChange = (
@@ -97,15 +101,40 @@ const BulkOperationsPage = () => {
     }
   };
 
-  // Submit All Data
+  // Submit Product CSV
   const handleSubmitAll = async () => {
-    // CSV'leri ve görsel URL'lerini backend'e gönder
-    console.log('Product CSV:', productCsv);
-    console.log('Brand CSV:', brandCsv);
-    console.log('Category CSV:', categoryCsv);
-    console.log('Image URLs:', images.map(img => img.uploadedUrl));
-    
-    alert('Toplu işlem başlatıldı! (Backend entegrasyonu yapılacak)');
+    if (!productCsv && !brandCsv && !categoryCsv) {
+      alert('Lütfen en az bir CSV dosyası yükleyin');
+      return;
+    }
+
+    try {
+      // Ürün CSV'si varsa yükle
+      if (productCsv) {
+        const formData = new FormData();
+        formData.append('file', productCsv);
+
+        const result = await uploadProductsCsv(formData).unwrap();
+        alert(result.message || 'Ürün CSV dosyası başarıyla yüklendi ve işleme alındı!');
+        setProductCsv(null);
+      }
+
+      // Brand ve Category CSV'leri için de benzer işlemler yapılabilir
+      // Şu an sadece product için endpoint var
+      if (brandCsv) {
+        console.log('Brand CSV:', brandCsv);
+        alert('Marka CSV yükleme henüz backend\'de implement edilmedi');
+      }
+
+      if (categoryCsv) {
+        console.log('Category CSV:', categoryCsv);
+        alert('Kategori CSV yükleme henüz backend\'de implement edilmedi');
+      }
+
+    } catch (error: any) {
+      console.error('CSV Upload error:', error);
+      alert(`CSV yükleme sırasında hata oluştu: ${error?.data?.message || error.message}`);
+    }
   };
 
   // Download CSV Template
@@ -321,10 +350,10 @@ const BulkOperationsPage = () => {
       <div className="flex justify-end">
         <button
           onClick={handleSubmitAll}
-          disabled={!productCsv && !brandCsv && !categoryCsv}
+          disabled={(!productCsv && !brandCsv && !categoryCsv) || isUploadingCsv}
           className="px-6 py-3 bg-[#52796F] text-white rounded-md hover:bg-[#3d5a52] transition-colors shadow-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Toplu İşlemi Başlat
+          {isUploadingCsv ? 'Yükleniyor...' : 'Toplu İşlemi Başlat'}
         </button>
       </div>
     </div>

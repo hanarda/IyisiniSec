@@ -1,9 +1,10 @@
+using Hangfire;
+using IS.ProductService.Application;
+using IS.ProductService.Infrastructure;
+using IS.ProductService.Persistence;
 using IS.ProductService.Persistence.Context;
 using IS.ProductService.WebAPI.Endpoints;
 using Microsoft.EntityFrameworkCore;
-using IS.ProductService.Application;
-using IS.ProductService.Persistence;
-using IS.ProductService.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +25,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+app.UseHangfireDashboard("/hangfire");
 
 app.UseHttpsRedirection();
 

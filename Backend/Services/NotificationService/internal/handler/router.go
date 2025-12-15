@@ -5,7 +5,7 @@ import "github.com/gin-gonic/gin"
 func RegisterRoutes(router *gin.Engine, h *NotificationHandler) {
 
 	// API'leri "v1" gibi bir grup altına almak iyi bir pratiktir
-	api := router.Group("/api/v1/notifications")
+	api := router.Group("/api/notifications")
 	{
 		api.POST("/", h.CreateNotification)
 

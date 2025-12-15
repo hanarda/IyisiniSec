@@ -103,6 +103,14 @@ export const productApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Product'],
     }),
+    uploadProductsCsv: builder.mutation<{ message: string }, FormData>({
+      query: (body) => ({
+        url: '/products/csv',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['Product'],
+    }),
   }),
   overrideExisting: false,
 });
@@ -110,5 +118,6 @@ export const productApi = api.injectEndpoints({
 export const {
   useGetProductsQuery,
   useGetProductIngredientsAndNutritionQuery,
-  useCreateProductMutation
+  useCreateProductMutation,
+  useUploadProductsCsvMutation
 } = productApi;

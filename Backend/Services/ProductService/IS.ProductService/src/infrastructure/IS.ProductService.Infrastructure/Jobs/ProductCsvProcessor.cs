@@ -1,9 +1,13 @@
 ﻿using CsvHelper;
+using CsvHelper.Configuration;
 using IS.ProductService.Application.Abstractions;
 using IS.ProductService.Application.Dtos;
 using IS.ProductService.Application.IRepositories.NoSQL;
 using IS.ProductService.Application.IRepositories.SQL;
 using IS.ProductService.Domain.Entities;
+using IS.ProductService.Infrastructure.Events;
+using MassTransit;
+using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
@@ -14,17 +18,19 @@ namespace IS.ProductService.Infrastructure.Jobs
     public class ProductCsvProcessor : IProductCsvProcessor
     {
         private readonly IServiceScopeFactory _scopeFactory;
+        private readonly IPublishEndpoint _publishEndpoint;
         private readonly ILogger<ProductCsvProcessor> _logger;
 
-        public ProductCsvProcessor(IServiceScopeFactory scopeFactory, ILogger<ProductCsvProcessor> logger)
+        public ProductCsvProcessor(IServiceScopeFactory scopeFactory, ILogger<ProductCsvProcessor> logger, IPublishEndpoint publishEndpoint)
         {
             _scopeFactory = scopeFactory;
             _logger = logger;
+            _publishEndpoint = publishEndpoint;
         }
 
         public async Task ProcessCsv(string filePath)
         {
-            using (var scope = _scopeFactory.CreateScope())
+            using (var scope = _scopeFactory.CreateAsyncScope())
             {
                 var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
                 var mongoUnitOfWork = scope.ServiceProvider.GetRequiredService<IMongoUnitOfWork>();
@@ -35,14 +41,65 @@ namespace IS.ProductService.Infrastructure.Jobs
                 var ingredientsToCreate = new List<ProductIngredients>();
                 var nutritionToCreate = new List<ProductNutritionFacts>();
 
+                int processedCount = 0;
+
+                var notificationEvent = new CsvProcessedEvent
+                {
+                    IsSuccess = false,
+                };
+
                 try
                 {
-                    using (var reader = new StreamReader(filePath))
-                    using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
-                    {
-                        var records = csv.GetRecords<ProductCsvModel>();
+                    _logger.LogInformation($"Starting CSV processing for file: {filePath}");
 
-                        foreach (var record in records)
+                    // Configure CsvHelper to handle quoted fields with nested quotes and commas
+                    var config = new CsvConfiguration(CultureInfo.InvariantCulture)
+                    {
+                        BadDataFound = context =>
+                        {
+                            _logger.LogWarning($"Bad data found at row {context.Context.Parser.Row}: {context.RawRecord}");
+                        },
+                        MissingFieldFound = null, // Ignore missing fields
+                        HasHeaderRecord = true,
+                        TrimOptions = TrimOptions.Trim,
+                        Quote = '"',
+                        Escape = '"',
+                        Mode = CsvMode.RFC4180, // Standard CSV mode with proper quote handling
+                        DetectDelimiter = true,
+                        Delimiter = ","
+                    };
+
+                    using (var reader = new StreamReader(filePath))
+                    using (var csv = new CsvReader(reader, config))
+                    {
+                        _logger.LogInformation("Reading CSV headers...");
+                        csv.Read();
+                        csv.ReadHeader();
+                        
+                        var headers = csv.HeaderRecord;
+                        _logger.LogInformation($"CSV Headers: {string.Join(", ", headers)}");
+
+                        var recordList = new List<ProductCsvModel>();
+                        
+                        while (csv.Read())
+                        {
+                            try
+                            {
+                                var record = csv.GetRecord<ProductCsvModel>();
+                                recordList.Add(record);
+                                processedCount++;
+                                _logger.LogInformation($"Successfully parsed record: Barcode={record.Barcode}, ProductName={record.ProductName}");
+                            }
+                            catch (Exception ex)
+                            {
+                                _logger.LogError(ex, $"Error parsing row {csv.Context.Parser.Row}");
+                                // Continue to next record
+                            }
+                        }
+
+                        _logger.LogInformation($"Total records parsed: {recordList.Count}");
+
+                        foreach (var record in recordList)
                         {
                             var product = new Product
                             {
@@ -125,13 +182,20 @@ namespace IS.ProductService.Infrastructure.Jobs
                             await mongoUnitOfWork.AbortTransactionAsync();
                             _logger.LogCritical(ex, "CSV Bulk Operation: SQL successful BUT Mongo FAILED. Manual compensation needed.");
                             // In a real scenario, we might want to delete the SQL records or mark them as failed.
-                            // For now, logging critical error.
+                            throw new Exception("Veritabanı senkronizasyon hatası oluştu (SQL OK, Mongo Fail).");
                         }
                     }
+                    notificationEvent.IsSuccess = true;
+                    notificationEvent.Message = $"{processedCount} ürün başarıyla işlendi.";
+
+                    await _publishEndpoint.Publish(notificationEvent);
                 }
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Error processing CSV file");
+                    notificationEvent.IsSuccess = false;
+                    notificationEvent.Message = $"İşlem başarısız oldu: {ex.Message}";
+                    await _publishEndpoint.Publish(notificationEvent);
                     throw;
                 }
                 finally
