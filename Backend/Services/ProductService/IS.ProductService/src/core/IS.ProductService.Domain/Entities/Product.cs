@@ -9,9 +9,7 @@ namespace IS.ProductService.Domain.Entities
 {
     public class Product : BaseEntity
     {
-        public string Barcode { get; set; } = default!;
         public string ProductName { get; set; } = default!;
-        public decimal? Price { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public bool IsFinal { get; set; }
 
@@ -21,5 +19,6 @@ namespace IS.ProductService.Domain.Entities
         public Category Category { get; set; }
         public Brand Brand { get; set; }
         public List<ProductImage> ProductImages { get; set; }
+        public List<ProductVariants> ProductVariants { get; set; }
     }
 }

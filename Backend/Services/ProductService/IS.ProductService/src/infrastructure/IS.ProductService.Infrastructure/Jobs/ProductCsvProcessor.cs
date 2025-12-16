@@ -103,9 +103,7 @@ namespace IS.ProductService.Infrastructure.Jobs
                         {
                             var product = new Product
                             {
-                                Barcode = record.Barcode,
                                 ProductName = record.ProductName,
-                                Price = record.Price,
                                 BrandId = record.BrandId,
                                 CategoryId = record.CategoryId,
                                 IsFinal = false,

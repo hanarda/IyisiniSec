@@ -21,6 +21,7 @@ func NewConsumer(hub *websocket.Hub) (*Consumer, error) {
 	rabbitURL := os.Getenv("RABBITMQ_URL")
 	if rabbitURL == "" {
 		rabbitURL = "amqp://guest:guest@localhost:5672/"
+		log.Println("RabbitMQ URL not found, using default: ", rabbitURL)
 	}
 
 	conn, err := amqp.Dial(rabbitURL)

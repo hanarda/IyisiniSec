@@ -12,29 +12,33 @@ using System.Threading.Tasks;
 
 namespace IS.ProductService.Application.Features.CQRS.Product.Handlers
 {
-    public class GetProductByBarcodeQueryHandler : IRequestHandler<GetProductByBarcodeQuery, GetProductByBarcodeQueryResult>
+    public class GetProductByBarcodeQueryHandler : IRequestHandler<GetProductByBarcodeQuery, string?>
     {
-        private readonly IReadRepositorySQL<Domain.Entities.Product> _readRepositorySQL;
+        private readonly IReadRepositorySQL<Domain.Entities.ProductVariants> _variantReadRepositorySQL;
+        private readonly IReadRepositorySQL<Domain.Entities.Product> _productReadRepository;
         private readonly IMapper _mapper;
 
-        public GetProductByBarcodeQueryHandler(IReadRepositorySQL<Domain.Entities.Product> readRepositorySQL, IMapper mapper)
+        public GetProductByBarcodeQueryHandler(IReadRepositorySQL<Domain.Entities.ProductVariants> readRepositorySQL, IMapper mapper, IReadRepositorySQL<Domain.Entities.Product> productReadRepository)
         {
-            _readRepositorySQL = readRepositorySQL;
+            _variantReadRepositorySQL = readRepositorySQL;
             _mapper = mapper;
+            _productReadRepository = productReadRepository;
         }
 
-        public async Task<GetProductByBarcodeQueryResult> Handle(GetProductByBarcodeQuery request, CancellationToken cancellationToken)
+        public async Task<string?> Handle(GetProductByBarcodeQuery request, CancellationToken cancellationToken)
         {
-            var queryable = _readRepositorySQL.Table
+            var variant = await _variantReadRepositorySQL.Table
                 .AsNoTracking()
-                .AsQueryable(); 
+                .Where(v => v.Barcode == request.Barcode)
+                .FirstOrDefaultAsync(cancellationToken);
 
-            // BURAYE EKLEMELER OLACAK.
+            if (variant == null)
+                return null; 
 
-            var product = await queryable.Where(p => p.Barcode == request.Barcode).FirstOrDefaultAsync();
+            var productId = variant.ProductId;
 
-            return _mapper.Map<GetProductByBarcodeQueryResult>(product);
-            
+            return productId;
+
         }
     }
 }

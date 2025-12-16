@@ -25,6 +25,7 @@ namespace IS.ProductService.Application.Features.CQRS.Product.Handlers
         {
             var queryable = _readRepository.Table
                 .Include(p => p.ProductImages)
+                .Include(p => p.ProductVariants)
                 .AsNoTracking();
 
             var products = await queryable
@@ -37,9 +38,9 @@ namespace IS.ProductService.Application.Features.CQRS.Product.Handlers
             return products.Select(p => new GetAllProductsQueryResult
             {
                 Id = p.Id,
-                Barcode = p.Barcode,
                 ProductName = p.ProductName,
-                Price = p.Price,
+                Barcode = p.ProductVariants.FirstOrDefault().Barcode,
+                Price = p.ProductVariants.FirstOrDefault().Price,
                 BrandId = p.BrandId,
                 CategoryId = p.CategoryId,
                 ImageUrl = p.ProductImages.OrderBy(i => i.Order).FirstOrDefault()?.ImageUrl

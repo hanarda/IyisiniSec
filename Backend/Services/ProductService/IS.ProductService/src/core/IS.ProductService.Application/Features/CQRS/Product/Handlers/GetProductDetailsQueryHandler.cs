@@ -35,7 +35,7 @@ namespace IS.ProductService.Application.Features.CQRS.Product.Handlers
             var product = await _productRepo.Table
                 .Include(p => p.ProductImages)
                 .AsNoTracking()
-                .FirstOrDefaultAsync(p => p.Id == request.Id || p.Barcode == request.Id, cancellationToken);
+                .FirstOrDefaultAsync(p => p.Id == request.Id, cancellationToken);
 
             if (product == null) return null;
 
@@ -45,9 +45,7 @@ namespace IS.ProductService.Application.Features.CQRS.Product.Handlers
             var result = new GetProductDetailsQueryResult
             {
                 Id = product.Id,
-                Barcode = product.Barcode,
                 ProductName = product.ProductName,
-                Price = product.Price,
                 BrandId = product.BrandId,
                 CategoryId = product.CategoryId,
                 IsFinal = product.IsFinal,

@@ -4,6 +4,8 @@ using IS.ProductService.Application.Dtos;
 using IS.ProductService.Application.Features.CQRS.Product.Commands;
 using IS.ProductService.Application.Features.CQRS.Product.Queries;
 using IS.ProductService.Application.Features.CQRS.ProductImages.Commands;
+using IS.ProductService.Application.Features.CQRS.ProductVariants.Commands;
+using IS.ProductService.Application.Features.CQRS.ProductVariants.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
@@ -37,9 +39,7 @@ namespace IS.ProductService.WebAPI.Endpoints
 
                 var command = new CreateAdminProductCommand
                 {
-                    Barcode = dto.Barcode,
                     ProductName = dto.ProductName,
-                    Price = dto.Price,
                     BrandId = dto.BrandId,
                     CategoryId = dto.CategoryId,
                     IsFinal = dto.IsFinal,
@@ -91,8 +91,12 @@ namespace IS.ProductService.WebAPI.Endpoints
 
             productGroup.MapGet("/barcode/{barcode}", async (string barcode, IMediator mediator) =>
             {
-                var result = await mediator.Send(new GetProductByBarcodeQuery(barcode));
-                return result != null ? Results.Ok(result) : Results.NotFound();
+                var productId = await mediator.Send(new GetProductByBarcodeQuery(barcode));
+                if (productId == null)
+                    return Results.NotFound();
+
+                var product = await mediator.Send(new GetProductDetailsQuery(productId));
+                return product != null ? Results.Ok(product) : Results.NotFound();
             });
 
             productGroup.MapGet("/category/{categoryId}", async (string categoryId, IMediator mediator) =>
@@ -116,6 +120,18 @@ namespace IS.ProductService.WebAPI.Endpoints
                 await mediator.Send(command);
                 return Results.Ok();
             }).DisableAntiforgery();
+
+            productGroup.MapPost("/add-barcode", async ([FromForm] CreateProductVariantCommand command, IMediator mediator) =>
+            {
+                await mediator.Send(command);
+                return Results.Ok();
+            });
+
+            productGroup.MapPost("/list-barcode", async (string id, IMediator mediator) =>
+            {
+                await mediator.Send(new GetVariantsByProductIdQuery(id));
+                return Results.Ok();
+            });
 
         }
     }

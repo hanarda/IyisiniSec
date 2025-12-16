@@ -1,5 +1,3 @@
-# Kök dizindeki tüm .gitignore dosyalarını uygula
-!*/
 
 # Visual Studio / .NET için standart ayarlar
 ## Bin ve Obj klasörleri (Derlenmiş kodlar)
@@ -23,6 +21,12 @@ project.assets.json
 
 ## Kullanıcıya özel ayarlar (ReSharper vb.)
 *.DotSettings.user
+
+*.dll
+*.exe
+*.pdb
+*.obj
+*.cache
 
 ## Build raporları
 *.log

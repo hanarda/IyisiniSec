@@ -19,5 +19,5 @@ namespace IS.ProductService.Persistence.Context
         public DbSet<ProductImage> ProductImages { get; set; }
         public DbSet<ProductVariants> ProductVariants { get; set; }
 
-        }
+    }
 }

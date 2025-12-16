@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace IS.ProductService.Application.Features.CQRS.Product.Queries
 {
-    public class GetProductByBarcodeQuery : IRequest<GetProductByBarcodeQueryResult>
+    public class GetProductByBarcodeQuery : IRequest<string?>
     {
         public GetProductByBarcodeQuery(string barcode)
         {

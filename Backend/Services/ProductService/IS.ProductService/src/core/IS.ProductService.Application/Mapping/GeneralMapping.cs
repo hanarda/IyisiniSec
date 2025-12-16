@@ -8,6 +8,8 @@ using IS.ProductService.Application.Features.CQRS.Ingredients.Command;
 using IS.ProductService.Application.Features.CQRS.NutritionFacts.Command;
 using IS.ProductService.Application.Features.CQRS.Product.Commands;
 using IS.ProductService.Application.Features.CQRS.Product.Results;
+using IS.ProductService.Application.Features.CQRS.ProductVariants.Commands;
+using IS.ProductService.Application.Features.CQRS.ProductVariants.Results;
 using IS.ProductService.Domain.Entities;
 using System;
 using System.Collections.Generic;
@@ -45,6 +47,9 @@ namespace IS.ProductService.Application.Mapping
             CreateMap<ProductImage, CreateProductImageDto>().ReverseMap();
 
             CreateMap<Ingredient, IngredientDto>().ReverseMap();
+
+            CreateMap<ProductVariants, CreateProductVariantCommand>().ReverseMap();
+            CreateMap<ProductVariants, GetVariantsByProductIdQueryResult>().ReverseMap();
 
         }
     }

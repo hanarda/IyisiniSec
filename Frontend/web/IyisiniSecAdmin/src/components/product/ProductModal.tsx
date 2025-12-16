@@ -64,9 +64,7 @@ const IngredientList: React.FC<{
 
 const ProductModal: React.FC<Props> = ({ open, onClose, onSubmit }) => {
   const [form, setForm] = useState<CreateProductRequest>({
-    barcode: "",
     productName: "",
-    price: undefined,
     brandId: "",
     categoryId: "",
     isFinal: true,
@@ -146,18 +144,8 @@ const ProductModal: React.FC<Props> = ({ open, onClose, onSubmit }) => {
         <form onSubmit={e => { e.preventDefault(); onSubmit(form); }} className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block">Barcode
-                <input type="text" value={form.barcode} onChange={e => setForm(f => ({ ...f, barcode: e.target.value }))} className="mt-1 block w-full p-2 border rounded" required />
-              </label>
-            </div>
-            <div>
               <label className="block">Ürün Adı
                 <input type="text" value={form.productName} onChange={e => setForm(f => ({ ...f, productName: e.target.value }))} className="mt-1 block w-full p-2 border rounded" required />
-              </label>
-            </div>
-            <div>
-              <label className="block">Fiyat
-                <input type="number" value={form.price === undefined ? "" : form.price} min={0} step={0.01} onChange={e => setForm(f => ({ ...f, price: +e.target.value }))} className="mt-1 block w-full p-2 border rounded" />
               </label>
             </div>
             

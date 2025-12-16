@@ -53,11 +53,32 @@ export interface CreateProductNutritionFactsDto {
   extraFields: Record<string, any>;
 }
 
-export interface Product {
+// Product Variant types
+export interface ProductVariant {
+  id?: string;
+  productId: string;
+  barcode: string;
+  weights: string;
+  price?: number;
+}
+
+export interface CreateProductVariantRequest {
+  productId: string;
+  barcode: string;
+  weights: string;
+  price?: number;
+}
+
+export interface UpdateProductVariantRequest {
   id: string;
   barcode: string;
-  productName: string;
+  weights: string;
   price?: number;
+}
+
+export interface Product {
+  id: string;
+  productName: string;
   brandId: string;
   categoryId: string;
   isFinal: boolean;
@@ -66,9 +87,7 @@ export interface Product {
 }
 
 export interface CreateProductRequest {
-  barcode: string;
   productName: string;
-  price?: number;
   brandId: string;
   categoryId: string;
   isFinal: boolean;
@@ -111,6 +130,42 @@ export const productApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Product'],
     }),
+    // Product Variant endpoints
+    getProductVariants: builder.query<ProductVariant[] | null, string>({
+      query: (productId) => ({
+        url: '/products/list-barcode',
+        method: 'POST',
+        body: productId,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      }),
+      providesTags: (_result, _error, productId) => [{ type: 'ProductVariant', id: productId }],
+    }),
+    createProductVariant: builder.mutation<void, CreateProductVariantRequest>({
+      query: (body) => ({
+        url: '/products/add-barcode',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: (_result, _error, arg) => [{ type: 'ProductVariant', id: arg.productId }],
+    }),
+    updateProductVariant: builder.mutation<void, UpdateProductVariantRequest>({
+      query: (body) => ({
+        url: '/products/update-barcode',
+        method: 'PUT',
+        body,
+      }),
+      invalidatesTags: ['ProductVariant'],
+    }),
+    // Pending Products endpoint
+    getPendingProducts: builder.query<Product[], GetProductsParams>({
+      query: ({ currentPage, size }) => ({
+        url: '/products/pending',
+        params: { CurrentPage: currentPage, Size: size },
+      }),
+      providesTags: ['Product'],
+    }),
   }),
   overrideExisting: false,
 });
@@ -119,5 +174,9 @@ export const {
   useGetProductsQuery,
   useGetProductIngredientsAndNutritionQuery,
   useCreateProductMutation,
-  useUploadProductsCsvMutation
+  useUploadProductsCsvMutation,
+  useGetProductVariantsQuery,
+  useCreateProductVariantMutation,
+  useUpdateProductVariantMutation,
+  useGetPendingProductsQuery,
 } = productApi;

@@ -61,10 +61,6 @@ namespace IS.ProductService.Persistence.Migrations
                     b.Property<string>("Id")
                         .HasColumnType("text");
 
-                    b.Property<string>("Barcode")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.Property<string>("BrandId")
                         .IsRequired()
                         .HasColumnType("text");
@@ -78,9 +74,6 @@ namespace IS.ProductService.Persistence.Migrations
 
                     b.Property<bool>("IsFinal")
                         .HasColumnType("boolean");
-
-                    b.Property<decimal?>("Price")
-                        .HasColumnType("numeric");
 
                     b.Property<string>("ProductName")
                         .IsRequired()
@@ -127,11 +120,19 @@ namespace IS.ProductService.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<decimal?>("Price")
+                        .HasColumnType("numeric");
+
                     b.Property<string>("ProductId")
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("Weights")
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
 
                     b.ToTable("ProductVariants");
                 });
@@ -164,9 +165,22 @@ namespace IS.ProductService.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("IS.ProductService.Domain.Entities.ProductVariants", b =>
+                {
+                    b.HasOne("IS.ProductService.Domain.Entities.Product", "Product")
+                        .WithMany("ProductVariants")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("IS.ProductService.Domain.Entities.Product", b =>
                 {
                     b.Navigation("ProductImages");
+
+                    b.Navigation("ProductVariants");
                 });
 #pragma warning restore 612, 618
         }
