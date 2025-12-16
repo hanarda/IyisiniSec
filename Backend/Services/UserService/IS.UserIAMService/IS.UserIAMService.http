@@ -1,0 +1,6 @@
+@IS.UserIAMService_HostAddress = http://localhost:5121
+
+GET {{IS.UserIAMService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
