@@ -1,4 +1,5 @@
 ﻿using IS.UserIAMService.Dtos;
+using IS.UserIAMService.Services.Interfaces;
 using IS.UserIAMService.Settings;
 using Microsoft.Extensions.Options;
 using System.Net;
@@ -10,22 +11,29 @@ namespace IS.UserIAMService.Services
 {
     public class KeycloakService(
         IOptions<KeyCloakConfiguration> options,
-        IHttpClientFactory httpClientFactory)
+        IHttpClientFactory httpClientFactory) : IKeycloakService
     {
         private readonly KeyCloakConfiguration _config = options.Value;
-
-        public async Task<KeycloakTokenResponse> LoginAsync(string username, string password)
+        public async Task<KeycloakTokenResponse> LoginAsync(string username, string password, bool isAdminWeb = false)
         {
             using var httpClient = httpClientFactory.CreateClient();
 
+            // Mobil için MobileClientId, AdminWeb için AdminWebClientId kullan
+            var clientId = isAdminWeb ? _config.AdminWebClientId : _config.MobileClientId;
+
             var requestBody = new Dictionary<string, string>
             {
-                { "client_id", _config.ClientId },
-                { "client_secret", _config.ClientSecret },
+                { "client_id", clientId },
                 { "grant_type", "password" },
                 { "username", username },
                 { "password", password }
             };
+
+            // Sadece AdminWeb (confidential client) için secret ekle
+            if (isAdminWeb)
+            {
+                requestBody.Add("client_secret", _config.AdminWebClientSecret);
+            }
 
             var requestContent = new FormUrlEncodedContent(requestBody);
             var tokenEndpoint = $"{_config.HostName}/realms/{_config.Realm}/protocol/openid-connect/token";
@@ -55,7 +63,6 @@ namespace IS.UserIAMService.Services
             var tokenResponse = JsonSerializer.Deserialize<KeycloakTokenResponse>(responseContent);
             return tokenResponse ?? throw new Exception("Failed to deserialize token response");
         }
-
         public async Task<bool> RegisterUserAsync(RegisterDto registerDto)
         {
             var adminToken = await GetAdminAccessTokenAsync();
@@ -109,7 +116,6 @@ namespace IS.UserIAMService.Services
 
             return response.StatusCode == HttpStatusCode.Created;
         }
-
         public async Task<string> GetAdminAccessTokenAsync()
         {
             using var httpClient = httpClientFactory.CreateClient();
@@ -144,7 +150,6 @@ namespace IS.UserIAMService.Services
             var tokenResponse = JsonSerializer.Deserialize<KeycloakTokenResponse>(responseContent);
             return tokenResponse?.AccessToken ?? string.Empty;
         }
-
         public async Task<KeycloakTokenResponse> RefreshTokenAsync(string refreshToken)
         {
             using var httpClient = httpClientFactory.CreateClient();

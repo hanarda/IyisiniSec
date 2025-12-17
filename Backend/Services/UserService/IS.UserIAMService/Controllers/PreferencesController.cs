@@ -1,5 +1,5 @@
 using IS.UserIAMService.Dtos;
-using IS.UserIAMService.Services;
+using IS.UserIAMService.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IS.UserIAMService.Controllers
@@ -7,9 +7,9 @@ namespace IS.UserIAMService.Controllers
     [Route("api/[controller]")]
     [ApiController]
     public class PreferencesController(
-        FavoriteProductService favoriteService,
-        DietaryPreferenceService dietaryService,
-        UserDietaryPreferenceService userDietaryService) : ControllerBase
+        IFavoriteProductService favoriteService,
+        IDietaryPreferenceService dietaryService,
+        IUserDietaryPreferenceService userDietaryService) : ControllerBase
     {
         #region FavoriteProducts
 

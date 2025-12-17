@@ -1,4 +1,6 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
 
 type Props = {
     title?: string;
@@ -7,6 +9,14 @@ type Props = {
 };
 
 const Navbar: React.FC<Props> = ({ title = "İyisini Seç Admin", notifications = 0, onToggleSidebar }) => {
+    const navigate = useNavigate();
+    const { logout } = useAuth();
+
+    const handleLogout = async () => {
+        await logout();
+        navigate('/login', { replace: true });
+    };
+
     return (
         <header className="w-full bg-white/90 backdrop-blur-sm border-b border-primary/20 shadow-sm">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -98,9 +108,10 @@ const Navbar: React.FC<Props> = ({ title = "İyisini Seç Admin", notifications 
 
                         {/* Çıkış (Logout) İkonu */}
                         <button
-                            onClick={() => alert('Logging out')}
+                            onClick={handleLogout}
                             aria-label="Logout"
-                            className="p-2 rounded-md text-primary hover:bg-secondary/20 transition"
+                            className="p-2 rounded-md text-red-500 hover:bg-red-50 transition"
+                            title="Çıkış Yap"
                         >
                             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />

@@ -1,6 +1,7 @@
 using IS.UserIAMService.Context;
 using IS.UserIAMService.Mappings;
 using IS.UserIAMService.Services;
+using IS.UserIAMService.Services.Interfaces;
 using IS.UserIAMService.Settings;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,7 +17,6 @@ builder.Services.AddSwaggerGen();
 // KeyCloak Configuration
 builder.Services.Configure<KeyCloakConfiguration>(builder.Configuration.GetSection("KeyCloakConfiguration"));
 builder.Services.AddHttpClient();
-builder.Services.AddScoped<KeycloakService>();
 
 // PostgreSQL DbContext
 builder.Services.AddDbContext<UserPreferencesDbContext>(options =>
@@ -25,10 +25,11 @@ builder.Services.AddDbContext<UserPreferencesDbContext>(options =>
 // AutoMapper
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 
-// Preference Services
-builder.Services.AddScoped<FavoriteProductService>();
-builder.Services.AddScoped<DietaryPreferenceService>();
-builder.Services.AddScoped<UserDietaryPreferenceService>();
+// Services - Interface to Implementation
+builder.Services.AddScoped<IKeycloakService, KeycloakService>();
+builder.Services.AddScoped<IFavoriteProductService, FavoriteProductService>();
+builder.Services.AddScoped<IDietaryPreferenceService, DietaryPreferenceService>();
+builder.Services.AddScoped<IUserDietaryPreferenceService, UserDietaryPreferenceService>();
 
 var app = builder.Build();
 
@@ -46,3 +47,4 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+

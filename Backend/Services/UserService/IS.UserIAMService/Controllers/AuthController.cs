@@ -1,19 +1,30 @@
 ﻿using IS.UserIAMService.Dtos;
-using IS.UserIAMService.Services;
+using IS.UserIAMService.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IS.UserIAMService.Controllers
 {
     [Route("api/[controller]/[action]")]
     [ApiController]
-    public class AuthController(KeycloakService keycloakService) : ControllerBase
+    public class AuthController(IKeycloakService keycloakService) : ControllerBase
     {
+
         [HttpPost]
-        public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
+        public async Task<IActionResult> LoginMobile([FromBody] LoginDto loginDto)
+        {
+            return await HandleLoginAsync(loginDto, isAdminWeb: false);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> LoginAdminWeb([FromBody] LoginDto loginDto)
+        {
+            return await HandleLoginAsync(loginDto, isAdminWeb: true);
+        }
+        private async Task<IActionResult> HandleLoginAsync(LoginDto loginDto, bool isAdminWeb)
         {
             try
             {
-                var tokenResponse = await keycloakService.LoginAsync(loginDto.Username, loginDto.Password);
+                var tokenResponse = await keycloakService.LoginAsync(loginDto.Username, loginDto.Password, isAdminWeb);
                 return Ok(new
                 {
                     success = true,
@@ -101,9 +112,7 @@ namespace IS.UserIAMService.Controllers
                 });
             }
         }
-        /// <summary>
-        /// Kullanıcı logout - refresh token ile kendi oturumunu sonlandırır
-        /// </summary>
+
         [HttpPost]
         public async Task<IActionResult> Logout([FromBody] RefreshTokenDto logoutDto)
         {
@@ -136,9 +145,6 @@ namespace IS.UserIAMService.Controllers
             }
         }
 
-        /// <summary>
-        /// Admin zorla logout - kullanıcının TÜM oturumlarını sonlandırır
-        /// </summary>
         [HttpPost]
         public async Task<IActionResult> ForceLogout([FromBody] LogoutDto logoutDto)
         {

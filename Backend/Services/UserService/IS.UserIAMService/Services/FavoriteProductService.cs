@@ -2,11 +2,12 @@ using AutoMapper;
 using IS.UserIAMService.Context;
 using IS.UserIAMService.Dtos;
 using IS.UserIAMService.Entities;
+using IS.UserIAMService.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace IS.UserIAMService.Services
 {
-    public class FavoriteProductService(UserPreferencesDbContext context, IMapper mapper)
+    public class FavoriteProductService(UserPreferencesDbContext context, IMapper mapper) : IFavoriteProductService
     {
         public async Task<List<FavoriteProductDto>> GetUserFavoritesAsync(string userId)
         {

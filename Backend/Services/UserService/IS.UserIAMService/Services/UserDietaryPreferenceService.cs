@@ -2,11 +2,12 @@ using AutoMapper;
 using IS.UserIAMService.Context;
 using IS.UserIAMService.Dtos;
 using IS.UserIAMService.Entities;
+using IS.UserIAMService.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace IS.UserIAMService.Services
 {
-    public class UserDietaryPreferenceService(UserPreferencesDbContext context, IMapper mapper)
+    public class UserDietaryPreferenceService(UserPreferencesDbContext context, IMapper mapper) : IUserDietaryPreferenceService
     {
         public async Task<List<UserDietaryPreferenceDto>> GetUserPreferencesAsync(string userId)
         {
