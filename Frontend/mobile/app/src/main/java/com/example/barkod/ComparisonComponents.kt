@@ -28,6 +28,7 @@ import com.example.barkod.viewmodel.ComparisonViewModel
 fun ComparisonOverlay(
     viewModel: ComparisonViewModel,
     onCompareClicked: () -> Unit,
+    currentCategoryId: String, // Pass the category ID for suggestions
     modifier: Modifier = Modifier
 ) {
     val selectedProducts by viewModel.selectedProducts.collectAsState()
@@ -99,9 +100,10 @@ fun ComparisonOverlay(
     if (showProductSelectionDialog) {
         ProductSelectionDialog(
             viewModel = viewModel,
+            categoryId = currentCategoryId,
             onDismiss = { showProductSelectionDialog = false },
-            onProductSelected = { product ->
-                viewModel.addProduct(product)
+            onProductSelected = { summary ->
+                viewModel.addProductFromSummary(summary)
                 showProductSelectionDialog = false
             }
         )
@@ -185,10 +187,16 @@ fun AddProductCard(onClick: () -> Unit) {
 @Composable
 fun ProductSelectionDialog(
     viewModel: ComparisonViewModel,
+    categoryId: String,
     onDismiss: () -> Unit,
-    onProductSelected: (Product) -> Unit
+    onProductSelected: (com.example.barkod.data.model.ProductSummary) -> Unit
 ) {
-    val mockProducts = viewModel.getMockProductsForCategory("Cereal") // Mock category
+    val suggestedProducts by viewModel.suggestedProducts.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsState()
+
+    LaunchedEffect(categoryId) {
+        viewModel.getProductsForCategory(categoryId)
+    }
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -204,28 +212,42 @@ fun ProductSelectionDialog(
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
 
-                LazyColumn {
-                    items(mockProducts) { product ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onProductSelected(product) }
-                                .padding(vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
+                if (isLoading) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                         CircularProgressIndicator()
+                    }
+                } else if (suggestedProducts.isEmpty()) {
+                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                         Text("No products found to add.", color = Color.Gray)
+                    }
+                } else {
+                    LazyColumn {
+                        items(suggestedProducts) { product ->
+                            Row(
                                 modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(Color.LightGray)
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column {
-                                Text(text = product.name, fontWeight = FontWeight.Bold)
-                                Text(text = product.description, fontSize = 12.sp, color = Color.Gray)
+                                    .fillMaxWidth()
+                                    .clickable { onProductSelected(product) }
+                                    .padding(vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(Color.LightGray)
+                                ) {
+                                    // Image
+                                }
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text(text = product.productName, fontWeight = FontWeight.Bold)
+                                    product.brandName?.let {
+                                        Text(text = it, fontSize = 12.sp, color = Color.Gray)
+                                    }
+                                }
                             }
+                            HorizontalDivider(color = Color.LightGray, thickness = 0.5.dp)
                         }
-                        Divider(color = Color.LightGray, thickness = 0.5.dp)
                     }
                 }
                 
