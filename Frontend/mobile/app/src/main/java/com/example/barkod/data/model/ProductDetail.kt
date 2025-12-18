@@ -3,7 +3,8 @@ package com.example.barkod.data.model
 data class ProductDetail(
     val id: String,
     val productName: String,
-    val brandId: String?,
+    val brandName: String?,
+    val categoryName: String?,
     val categoryId: String?,
     val isFinal: Boolean,
     val imageUrls: List<String>?,

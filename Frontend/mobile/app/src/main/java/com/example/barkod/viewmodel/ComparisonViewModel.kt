@@ -42,8 +42,9 @@ class ComparisonViewModel : ViewModel() {
                 val product = Product(
                     id = detail.id,
                     name = detail.productName,
-                    description = detail.brandId ?: "",
-                    category = detail.categoryId ?: "",
+                    description = detail.brandName ?: "",
+                    category = detail.categoryName ?: "",
+                    categoryId = detail.categoryId ?: "",
                     nutritionFacts = detail.nutritionFacts?.let { 
                          mapOf(
                             "Calories" to (it.calories?.toString() ?: "0"),

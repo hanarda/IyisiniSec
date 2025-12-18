@@ -6,6 +6,7 @@ data class Product(
     val description: String,
     val imageRes: Int? = null, // Using Int for drawable resource for now, can be String for URL
     val category: String,
+    val categoryId: String,
     val nutritionFacts: Map<String, String>,
     val ingredients: String
 )

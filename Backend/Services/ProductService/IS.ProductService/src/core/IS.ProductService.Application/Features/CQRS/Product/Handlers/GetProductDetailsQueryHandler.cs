@@ -43,7 +43,7 @@ namespace IS.ProductService.Application.Features.CQRS.Product.Handlers
 
             if (product == null) return null;
 
-            // MongoDB veya baþka bir asenkron kaynaktan veri çekiyorsanýz bunlarý Task.WhenAll ile paralel alabilirsiniz (Performans için)
+            // MongoDB veya baï¿½ka bir asenkron kaynaktan veri ï¿½ekiyorsanï¿½z bunlarï¿½ Task.WhenAll ile paralel alabilirsiniz (Performans iï¿½in)
             var ingredientsTask = _ingredientsRepo.GetAsync(x => x.ProductId == product.Id);
             var nutritionTask = _nutritionRepo.GetAsync(x => x.ProductId == product.Id);
 
@@ -58,6 +58,7 @@ namespace IS.ProductService.Application.Features.CQRS.Product.Handlers
                 ProductName = product.ProductName,
                 BrandName = product.Brand?.BrandName ?? "",
                 CategoryName = product.Category?.CategoryName ?? "",
+                CategoryId = product.Category?.Id ?? "",
                 IsFinal = product.IsFinal,
                 ImageUrls = product.ProductImages?.OrderBy(i => i.Order).Select(i => i.ImageUrl).ToList() ?? new List<string>(),
                 Ingredients = MapIngredients(ingredientsDoc?.Ingredients),

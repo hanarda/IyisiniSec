@@ -71,12 +71,17 @@ fun ProductScreen(
         Product(
             id = detail.id,
             name = detail.productName,
-            description = detail.brandId ?: "",
-            category = detail.categoryId ?: "",
+            description = detail.brandName ?: "",
+            category = detail.categoryName ?: "",
+            categoryId = detail.categoryId ?: "",
             nutritionFacts = detail.nutritionFacts?.let { 
                  mapOf(
+                    "Serving Size" to (it.servingSize ?: "N/A"),
+                    "Per Portion" to (it.perPortion ?: "N/A"),
                     "Calories" to (it.calories?.toString() ?: "0"),
                     "Fat" to (it.fat?.toString() ?: "0"),
+                    "Saturated Fat" to (it.saturatedFat?.toString() ?: "0"),
+                    "Trans Fat" to (it.transFat?.toString() ?: "0"),
                     "Protein" to (it.protein?.toString() ?: "0"),
                     "Carbohydrate" to (it.carbohydrate?.toString() ?: "0"),
                     "Sugar" to (it.sugars?.toString() ?: "0"),
@@ -316,7 +321,7 @@ fun ProductScreen(
             
             ComparisonOverlay(
                 viewModel = comparisonViewModel,
-                currentCategoryId = currentProduct.category,
+                currentCategoryId = currentProduct.categoryId,
                 onCompareClicked = { navController.navigate("comparison_screen") },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
