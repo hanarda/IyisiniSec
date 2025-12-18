@@ -9,18 +9,25 @@ namespace IS.UserIAMService.Mappings
         public MappingProfile()
         {
             // FavoriteProduct
-            CreateMap<FavoriteProduct, FavoriteProductDto>();
-            CreateMap<CreateFavoriteProductDto, FavoriteProduct>();
+            CreateMap<FavoriteProduct, FavoriteProductDto>().ReverseMap();
+            CreateMap<CreateFavoriteProductDto, FavoriteProduct>().ReverseMap();
 
             // DietaryPreference
-            CreateMap<DietaryPreference, DietaryPreferenceDto>();
-            CreateMap<CreateDietaryPreferenceDto, DietaryPreference>();
-            CreateMap<UpdateDietaryPreferenceDto, DietaryPreference>();
+            CreateMap<DietaryPreference, DietaryPreferenceDto>().ReverseMap();
+            CreateMap<CreateDietaryPreferenceDto, DietaryPreference>().ReverseMap();
+            CreateMap<UpdateDietaryPreferenceDto, DietaryPreference>().ReverseMap();
 
             // UserDietaryPreference
             CreateMap<UserDietaryPreference, UserDietaryPreferenceDto>()
-                .ForMember(dest => dest.PreferenceName, opt => opt.MapFrom(src => src.DietaryPreference.Name));
-            CreateMap<CreateUserDietaryPreferenceDto, UserDietaryPreference>();
+                .ForMember(dest => dest.DietaryPreferenceId, opt => opt.MapFrom(src => src.DietaryPreferenceId))
+                // Name alanını alt nesneden çek (DietaryPreference.Name)
+                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.DietaryPreference.Name))
+                // Description alanını alt nesneden çek
+                .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.DietaryPreference.Description))
+                // Type alanını alt nesneden çek
+                .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.DietaryPreference.Type));
+
+            CreateMap<CreateUserDietaryPreferenceDto, UserDietaryPreference>().ReverseMap();
         }
     }
 }

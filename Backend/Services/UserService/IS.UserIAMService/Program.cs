@@ -27,6 +27,7 @@ builder.Services.AddAutoMapper(typeof(MappingProfile));
 
 // Services - Interface to Implementation
 builder.Services.AddScoped<IKeycloakService, KeycloakService>();
+builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IFavoriteProductService, FavoriteProductService>();
 builder.Services.AddScoped<IDietaryPreferenceService, DietaryPreferenceService>();
 builder.Services.AddScoped<IUserDietaryPreferenceService, UserDietaryPreferenceService>();
