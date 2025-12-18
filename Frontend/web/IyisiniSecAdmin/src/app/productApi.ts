@@ -81,9 +81,12 @@ export interface Product {
   productName: string;
   brandId: string;
   categoryId: string;
+  brandName?: string;
+  categoryName?: string;
   isFinal: boolean;
   ingredients?: IngredientDto[];
-  nutritionFacts?: CreateProductNutritionFactsDto;
+  nutritionFacts?: ProductNutritionFactsDto;
+  imageUrls?: string[];
 }
 
 export interface CreateProductRequest {
@@ -134,28 +137,39 @@ export const productApi = api.injectEndpoints({
     getProductVariants: builder.query<ProductVariant[] | null, string>({
       query: (productId) => ({
         url: '/products/list-barcode',
-        method: 'POST',
-        body: productId,
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        method: 'GET',
+        params: { id: productId },
       }),
       providesTags: (_result, _error, productId) => [{ type: 'ProductVariant', id: productId }],
     }),
     createProductVariant: builder.mutation<void, CreateProductVariantRequest>({
-      query: (body) => ({
-        url: '/products/add-barcode',
-        method: 'POST',
-        body,
-      }),
+      query: (arg) => {
+        const formData = new FormData();
+        formData.append('ProductId', arg.productId);
+        formData.append('Barcode', arg.barcode);
+        formData.append('Weights', arg.weights);
+        if (arg.price !== undefined) formData.append('Price', arg.price.toString());
+        return {
+          url: '/products/add-barcode',
+          method: 'POST',
+          body: formData,
+        };
+      },
       invalidatesTags: (_result, _error, arg) => [{ type: 'ProductVariant', id: arg.productId }],
     }),
     updateProductVariant: builder.mutation<void, UpdateProductVariantRequest>({
-      query: (body) => ({
-        url: '/products/update-barcode',
-        method: 'PUT',
-        body,
-      }),
+      query: (arg) => {
+        const formData = new FormData();
+        formData.append('Id', arg.id);
+        formData.append('Barcode', arg.barcode);
+        formData.append('Weights', arg.weights);
+        if (arg.price !== undefined) formData.append('Price', arg.price.toString());
+        return {
+          url: '/products/update-barcode',
+          method: 'PUT',
+          body: formData,
+        };
+      },
       invalidatesTags: ['ProductVariant'],
     }),
     // Pending Products endpoint
@@ -165,6 +179,40 @@ export const productApi = api.injectEndpoints({
         params: { CurrentPage: currentPage, Size: size },
       }),
       providesTags: ['Product'],
+    }),
+    getProductsCount: builder.query<number, void>({
+      query: () => 'products/count',
+      providesTags: ['Product'],
+    }),
+    getPendingProductsCount: builder.query<number, void>({
+      query: () => 'products/pending-count',
+      providesTags: ['Product'],
+    }),
+    getProductById: builder.query<Product, string>({
+      query: (id) => `/products/${id}/details`,
+      providesTags: (_result, _error, id) => [{ type: 'Product', id }],
+    }),
+    approveProduct: builder.mutation<void, string>({
+      query: (id) => ({
+        url: `/products/${id}/approve`,
+        method: 'POST',
+      }),
+      invalidatesTags: ['Product'],
+    }),
+    rejectProduct: builder.mutation<void, string>({
+      query: (id) => ({
+        url: `/products/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Product'],
+    }),
+    updateProduct: builder.mutation<Product, { id: string; formData: FormData }>({
+      query: ({ id, formData }) => ({
+        url: `/products/${id}`,
+        method: 'PUT',
+        body: formData,
+      }),
+      invalidatesTags: (_result, _error, { id }) => [{ type: 'Product', id }, 'Product'],
     }),
   }),
   overrideExisting: false,
@@ -179,4 +227,10 @@ export const {
   useCreateProductVariantMutation,
   useUpdateProductVariantMutation,
   useGetPendingProductsQuery,
+  useGetProductsCountQuery,
+  useGetPendingProductsCountQuery,
+  useGetProductByIdQuery,
+  useApproveProductMutation,
+  useRejectProductMutation,
+  useUpdateProductMutation,
 } = productApi;

@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace IS.ProductService.Application.Features.CQRS.ProductVariants.Queries
 {
-    public class GetVariantsByProductIdQuery : IRequest<GetVariantsByProductIdQueryResult>
+    public class GetVariantsByProductIdQuery : IRequest<List<GetVariantsByProductIdQueryResult>>
     {
         public string ProductId { get; set; }
 

@@ -11,8 +11,8 @@ namespace IS.ProductService.Application.Features.CQRS.Product.Results
     {
         public string Id { get; set; }
         public string ProductName { get; set; }
-        public string BrandId { get; set; }
-        public string CategoryId { get; set; }
+        public string BrandName { get; set; }
+        public string CategoryName { get; set; }
         public bool IsFinal { get; set; }
         public List<string> ImageUrls { get; set; }
 

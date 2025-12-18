@@ -33,21 +33,31 @@ namespace IS.ProductService.Application.Features.CQRS.Product.Handlers
         public async Task<GetProductDetailsQueryResult> Handle(GetProductDetailsQuery request, CancellationToken cancellationToken)
         {
             var product = await _productRepo.Table
-                .Include(p => p.ProductImages)
-                .AsNoTracking()
-                .FirstOrDefaultAsync(p => p.Id == request.Id, cancellationToken);
+              .Include(p => p.Category)
+              .Include(p => p.Brand)
+              .Include(p => p.ProductImages)
+              .Include(p => p.ProductVariants)
+              .AsNoTracking()
+              .AsSplitQuery()
+              .FirstOrDefaultAsync(p => p.Id == request.Id, cancellationToken);
 
             if (product == null) return null;
 
-            var ingredientsDoc = await _ingredientsRepo.GetAsync(x => x.ProductId == product.Id);
-            var nutritionDoc = await _nutritionRepo.GetAsync(x => x.ProductId == product.Id);
+            // MongoDB veya baþka bir asenkron kaynaktan veri çekiyorsanýz bunlarý Task.WhenAll ile paralel alabilirsiniz (Performans için)
+            var ingredientsTask = _ingredientsRepo.GetAsync(x => x.ProductId == product.Id);
+            var nutritionTask = _nutritionRepo.GetAsync(x => x.ProductId == product.Id);
+
+            await Task.WhenAll(ingredientsTask, nutritionTask);
+
+            var ingredientsDoc = await ingredientsTask;
+            var nutritionDoc = await nutritionTask;
 
             var result = new GetProductDetailsQueryResult
             {
                 Id = product.Id,
                 ProductName = product.ProductName,
-                BrandId = product.BrandId,
-                CategoryId = product.CategoryId,
+                BrandName = product.Brand?.BrandName ?? "",
+                CategoryName = product.Category?.CategoryName ?? "",
                 IsFinal = product.IsFinal,
                 ImageUrls = product.ProductImages?.OrderBy(i => i.Order).Select(i => i.ImageUrl).ToList() ?? new List<string>(),
                 Ingredients = MapIngredients(ingredientsDoc?.Ingredients),

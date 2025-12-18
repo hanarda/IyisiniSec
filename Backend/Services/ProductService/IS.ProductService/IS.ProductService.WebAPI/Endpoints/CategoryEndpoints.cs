@@ -19,6 +19,12 @@ namespace IS.ProductService.WebAPI.Endpoints
                 return Results.Ok(result);
             });
 
+            categoryGroup.MapGet("/count", async (IMediator mediator) =>
+            {
+                var result = await mediator.Send(new GetCategoryCountQuery());
+                return Results.Ok(result);
+            });
+
             categoryGroup.MapGet("/all", async (IMediator mediator) =>
             {
                 var query = new GetAllCategoriesWithoutPagingQuery();

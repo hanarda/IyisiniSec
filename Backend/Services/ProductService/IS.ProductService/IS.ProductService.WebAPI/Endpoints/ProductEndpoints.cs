@@ -111,6 +111,18 @@ namespace IS.ProductService.WebAPI.Endpoints
                 return Results.Ok(result);
             });
 
+            productGroup.MapGet("/count", async (IMediator mediator) =>
+            {
+                var result = await mediator.Send(new GetProductCountQuery());
+                return Results.Ok(result);
+            });
+
+            productGroup.MapGet("/pending-count", async (IMediator mediator) =>
+            {
+                var result = await mediator.Send(new GetPendingProductCountQuery());
+                return Results.Ok(result);
+            });
+
             productGroup.MapPost("/{id}/images", async (string id, IFormFile file, IMediator mediator) =>
             {
                 if (file == null || file.Length == 0)
@@ -125,12 +137,12 @@ namespace IS.ProductService.WebAPI.Endpoints
             {
                 await mediator.Send(command);
                 return Results.Ok();
-            });
+            }).DisableAntiforgery();
 
-            productGroup.MapPost("/list-barcode", async (string id, IMediator mediator) =>
+            productGroup.MapGet("/list-barcode", async (string id, IMediator mediator) =>
             {
-                await mediator.Send(new GetVariantsByProductIdQuery(id));
-                return Results.Ok();
+                var list = await mediator.Send(new GetVariantsByProductIdQuery(id));
+                return Results.Ok(list);
             });
 
         }

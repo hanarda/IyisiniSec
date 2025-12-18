@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useUploadProductsCsvMutation, useGetPendingProductsQuery, type Product } from '../app/productApi';
 
 interface UploadedImage {
@@ -8,7 +9,7 @@ interface UploadedImage {
 }
 
 // Pending Product Row Component
-const PendingProductRow: React.FC<{ product: Product; onApprove: (id: string) => void }> = ({ product, onApprove }) => {
+const PendingProductRow: React.FC<{ product: Product; onEdit: (id: string) => void }> = ({ product, onEdit }) => {
   return (
     <tr className="hover:bg-neutral/30 transition-colors">
       <td className="px-4 py-3 whitespace-nowrap">
@@ -28,21 +29,16 @@ const PendingProductRow: React.FC<{ product: Product; onApprove: (id: string) =>
       <td className="px-4 py-3 whitespace-nowrap text-sm">
         <div className="flex items-center gap-2">
           <button
-            onClick={() => onApprove(product.id)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#52796F] bg-[#52796F]/10 hover:bg-[#52796F]/20 rounded transition-colors"
-          >
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-            </svg>
-            Onayla
-          </button>
-          <button
+            onClick={() => onEdit(product.id)}
             className="p-1.5 text-primary hover:bg-primary/10 rounded transition-colors"
-            title="Düzenle"
+            title="Düzenle / İncele"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-            </svg>
+            <div className="flex items-center gap-1">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+              <span className="text-xs font-medium">İncele</span>
+            </div>
           </button>
           <button
             className="p-1.5 text-red-500 hover:bg-red-50 rounded transition-colors"
@@ -78,6 +74,7 @@ const BulkOperationsPage = () => {
 
   // API Mutation
   const [uploadProductsCsv, { isLoading: isUploadingCsv }] = useUploadProductsCsvMutation();
+  const navigate = useNavigate();
 
   // CSV Handlers
   const handleCsvChange = (
@@ -201,10 +198,9 @@ const BulkOperationsPage = () => {
     URL.revokeObjectURL(url);
   };
 
-  // Approve Product
-  const handleApproveProduct = async (id: string) => {
-    console.log('Approve product:', id);
-    alert('Ürün onaylama işlemi yakında aktif olacak');
+  // Edit Product (Review)
+  const handleEditProduct = (id: string) => {
+    navigate(`/products/review/${id}`);
   };
 
   return (
@@ -478,7 +474,7 @@ const BulkOperationsPage = () => {
                 </thead>
                 <tbody className="divide-y divide-primary/10">
                   {pendingProducts.map((product) => (
-                    <PendingProductRow key={product.id} product={product} onApprove={handleApproveProduct} />
+                    <PendingProductRow key={product.id} product={product} onEdit={handleEditProduct} />
                   ))}
                 </tbody>
               </table>

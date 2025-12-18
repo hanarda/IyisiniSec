@@ -36,8 +36,17 @@ export const categoryApi = api.injectEndpoints({
       }),
       invalidatesTags: ['Category'],
     }),
+    getCategoriesCount: builder.query<number, void>({
+      query: () => 'categories/count',
+      providesTags: ['Category'],
+    }),
   }),
   overrideExisting: false,
 });
 
-export const { useGetCategoriesQuery, useGetChildCategoriesQuery, useCreateCategoryMutation } = categoryApi;
+export const { 
+  useGetCategoriesQuery, 
+  useGetChildCategoriesQuery, 
+  useCreateCategoryMutation,
+  useGetCategoriesCountQuery,
+} = categoryApi;

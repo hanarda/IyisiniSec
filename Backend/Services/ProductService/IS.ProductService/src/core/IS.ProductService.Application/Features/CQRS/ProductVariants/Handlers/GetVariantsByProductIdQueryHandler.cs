@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace IS.ProductService.Application.Features.CQRS.ProductVariants.Handlers
 {
-    public class GetVariantsByProductIdQueryHandler : IRequestHandler<GetVariantsByProductIdQuery, GetVariantsByProductIdQueryResult?>
+    public class GetVariantsByProductIdQueryHandler : IRequestHandler<GetVariantsByProductIdQuery, List<GetVariantsByProductIdQueryResult>?>
     {
         private readonly IReadRepositorySQL<Domain.Entities.ProductVariants> _variantReadRepositorySQL;
         private readonly IMapper _mapper;
@@ -23,7 +23,7 @@ namespace IS.ProductService.Application.Features.CQRS.ProductVariants.Handlers
             _mapper = mapper;
         }
 
-        public async Task<GetVariantsByProductIdQueryResult?> Handle(GetVariantsByProductIdQuery request, CancellationToken cancellationToken)
+        public async Task<List<GetVariantsByProductIdQueryResult>?> Handle(GetVariantsByProductIdQuery request, CancellationToken cancellationToken)
         {
             var variant = await _variantReadRepositorySQL.Table
                 .Where(v => v.ProductId == request.ProductId)
@@ -32,7 +32,7 @@ namespace IS.ProductService.Application.Features.CQRS.ProductVariants.Handlers
             if (variant == null || !variant.Any())
                 return null;
 
-            return _mapper.Map<GetVariantsByProductIdQueryResult>(variant);
+            return _mapper.Map<List<GetVariantsByProductIdQueryResult>>(variant);
         }
     }
 }
