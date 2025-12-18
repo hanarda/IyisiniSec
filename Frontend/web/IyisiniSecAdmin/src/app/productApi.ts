@@ -195,7 +195,7 @@ export const productApi = api.injectEndpoints({
     approveProduct: builder.mutation<void, string>({
       query: (id) => ({
         url: `/products/${id}/approve`,
-        method: 'POST',
+        method: 'PUT',
       }),
       invalidatesTags: ['Product'],
     }),
@@ -213,6 +213,18 @@ export const productApi = api.injectEndpoints({
         body: formData,
       }),
       invalidatesTags: (_result, _error, { id }) => [{ type: 'Product', id }, 'Product'],
+    }),
+    uploadProductImage: builder.mutation<void, { id: string; file: File }>({
+      query: ({ id, file }) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        return {
+          url: `/products/${id}/images`,
+          method: 'POST',
+          body: formData,
+        };
+      },
+      invalidatesTags: (_result, _error, { id }) => [{ type: 'Product', id }],
     }),
   }),
   overrideExisting: false,
@@ -233,4 +245,5 @@ export const {
   useApproveProductMutation,
   useRejectProductMutation,
   useUpdateProductMutation,
+  useUploadProductImageMutation,
 } = productApi;

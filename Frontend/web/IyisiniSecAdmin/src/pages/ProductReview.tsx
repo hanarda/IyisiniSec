@@ -6,7 +6,7 @@ import {
   useCreateProductVariantMutation,
   useApproveProductMutation,
   useRejectProductMutation,
-  useUpdateProductMutation
+  useUploadProductImageMutation
 } from '../app/productApi';
 
 const ProductReview: React.FC = () => {
@@ -14,8 +14,8 @@ const ProductReview: React.FC = () => {
   const navigate = useNavigate();
   const [newBarcode, setNewBarcode] = useState('');
   const [newWeight, setNewWeight] = useState('');
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [previews, setPreviews] = useState<string[]>([]);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
 
   const { data: product, isLoading: isProductLoading } = useGetProductByIdQuery(id!);
   const { data: variants, isLoading: isVariantsLoading } = useGetProductVariantsQuery(id!);
@@ -23,7 +23,7 @@ const ProductReview: React.FC = () => {
   const [createVariant, { isLoading: isCreatingVariant }] = useCreateProductVariantMutation();
   const [approveProduct, { isLoading: isApproving }] = useApproveProductMutation();
   const [rejectProduct, { isLoading: isRejecting }] = useRejectProductMutation();
-  const [updateProduct, { isLoading: isUpdating }] = useUpdateProductMutation();
+  const [uploadImage, { isLoading: isUploading }] = useUploadProductImageMutation();
 
   const brandName = product?.brandName || product?.brandId;
   const categoryName = product?.categoryName || product?.categoryId;
@@ -49,27 +49,46 @@ const ProductReview: React.FC = () => {
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    setSelectedFiles(prev => [...prev, ...files]);
-    const newPreviews = files.map(file => URL.createObjectURL(file));
-    setPreviews(prev => [...prev, ...newPreviews]);
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Size check (< 1MB)
+    if (file.size > 1024 * 1024) {
+      alert('Dosya boyutu 1MB\'dan küçük olmalıdır.');
+      e.target.value = '';
+      return;
+    }
+
+    // Aspect ratio check
+    const img = new Image();
+    img.src = URL.createObjectURL(file);
+    img.onload = () => {
+      const ratio = img.width / img.height;
+      if (ratio < 0.8 || ratio > 1.25) {
+        alert('Lütfen kare veya kareye yakın bir görsel yükleyin.');
+        setSelectedFile(null);
+        setPreview(null);
+        e.target.value = '';
+      } else {
+        setSelectedFile(file);
+        setPreview(URL.createObjectURL(file));
+      }
+    };
   };
 
-  const handleRemoveFile = (index: number) => {
-    setSelectedFiles(prev => prev.filter((_, i) => i !== index));
-    URL.revokeObjectURL(previews[index]);
-    setPreviews(prev => prev.filter((_, i) => i !== index));
+  const handleRemoveFile = () => {
+    setSelectedFile(null);
+    if (preview) URL.revokeObjectURL(preview);
+    setPreview(null);
   };
 
-  const handleUploadImages = async () => {
-    if (selectedFiles.length === 0) return;
+  const handleUploadImage = async () => {
+    if (!selectedFile) return;
     try {
-      const formData = new FormData();
-      selectedFiles.forEach(file => formData.append('Images', file));
-      await updateProduct({ id: id!, formData }).unwrap();
-      setSelectedFiles([]);
-      setPreviews([]);
-      alert('Görseller başarıyla yüklendi');
+      await uploadImage({ id: id!, file: selectedFile }).unwrap();
+      setSelectedFile(null);
+      setPreview(null);
+      alert('Görsel başarıyla yüklendi');
     } catch (err) {
       alert('Görsel yükleme sırasında hata oluştu');
     }
@@ -265,44 +284,48 @@ const ProductReview: React.FC = () => {
       <div className="bg-white rounded-xl shadow-sm border border-primary/10 p-6 space-y-4">
         <div className="flex items-center justify-between border-b border-primary/5 pb-2">
           <h3 className="text-lg font-semibold text-text">Ürün Görselleri</h3>
-          {selectedFiles.length > 0 && (
-            <button 
-              onClick={handleUploadImages}
-              disabled={isUpdating}
-              className="px-4 py-1 bg-primary text-white rounded text-xs font-bold hover:bg-primary/80 transition-colors disabled:opacity-50"
-            >
-              {isUpdating ? 'Yükleniyor...' : `${selectedFiles.length} Görseli Yükle`}
-            </button>
-          )}
         </div>
-        <div className="flex flex-wrap gap-4">
+        <div className="flex flex-wrap gap-4 items-end">
           {product.imageUrls?.map((url, i) => (
             <div key={`existing-${i}`} className="relative group">
               <img src={url} alt="" className="w-24 h-24 object-cover rounded-lg border border-primary/10" />
               <div className="absolute top-1 right-1 bg-green-500 text-white text-[10px] px-1 rounded">Mevcut</div>
             </div>
           ))}
-          {previews.map((preview, i) => (
-            <div key={`new-${i}`} className="relative group">
-              <img src={preview} alt="" className="w-24 h-24 object-cover rounded-lg border border-dashed border-primary/30" />
+          
+          {preview && (
+            <div className="flex flex-col gap-2">
+              <div className="relative group">
+                <img src={preview} alt="" className="w-24 h-24 object-cover rounded-lg border border-dashed border-primary/30" />
+                <button 
+                  onClick={handleRemoveFile}
+                  className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 shadow-md hover:bg-red-600 transition-colors"
+                >
+                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+                <div className="absolute top-1 right-1 bg-primary text-white text-[10px] px-1 rounded">Seçildi</div>
+              </div>
               <button 
-                onClick={() => handleRemoveFile(i)}
-                className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 shadow-md hover:bg-red-600 transition-colors"
+                onClick={handleUploadImage}
+                disabled={isUploading}
+                className="w-24 py-1 bg-[#52796F] text-white rounded text-[10px] font-bold hover:bg-[#3d5a52] transition-colors disabled:opacity-50"
               >
-                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                {isUploading ? '...' : 'Şimdi Yükle'}
               </button>
-              <div className="absolute top-1 right-1 bg-primary text-white text-[10px] px-1 rounded">Yeni</div>
             </div>
-          ))}
-          <label className="w-24 h-24 flex flex-col items-center justify-center border-2 border-dashed border-primary/20 rounded-lg cursor-pointer hover:bg-neutral/30 transition-colors">
-            <svg className="w-6 h-6 text-primary/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
-            <span className="text-[10px] text-text/50 mt-1">Görsel Seç</span>
-            <input type="file" className="hidden" accept="image/*" multiple onChange={handleFileChange} />
-          </label>
+          )}
+
+          {!selectedFile && (
+            <label className="w-24 h-24 flex flex-col items-center justify-center border-2 border-dashed border-primary/20 rounded-lg cursor-pointer hover:bg-neutral/30 transition-colors">
+              <svg className="w-6 h-6 text-primary/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              <span className="text-[10px] text-text/50 mt-1">Görsel Seç</span>
+              <input type="file" className="hidden" accept="image/*" onChange={handleFileChange} />
+            </label>
+          )}
         </div>
       </div>
     </div>

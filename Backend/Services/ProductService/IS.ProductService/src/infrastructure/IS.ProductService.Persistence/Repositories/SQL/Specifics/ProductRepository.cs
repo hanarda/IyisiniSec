@@ -30,7 +30,8 @@ namespace IS.ProductService.Persistence.Repositories.SQL.Specifics
             )
             SELECT p.*
             FROM ""Products"" p
-            WHERE p.""CategoryId"" IN (SELECT ""Id"" FROM ""CategoryHierarchy"");";
+            WHERE p.""CategoryId"" IN (SELECT ""Id"" FROM ""CategoryHierarchy"")
+            AND p.""IsFinal"" = TRUE;";
 
             return await _context.Products
                                  .FromSqlInterpolated($"{sql}")
