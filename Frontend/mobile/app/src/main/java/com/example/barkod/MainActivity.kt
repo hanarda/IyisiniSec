@@ -131,8 +131,13 @@ fun AppNavigation() {
                     val barcode = backStackEntry.arguments?.getString("barcode") ?: ""
                     IngredientsDisplayScreen(barcode, navController)
                 }
-                composable("product_detail") { 
-                    ProductScreen(navController, comparisonViewModel) 
+                composable("product_list/{categoryId}") { backStackEntry ->
+                    val categoryId = backStackEntry.arguments?.getString("categoryId") ?: ""
+                    ProductListScreen(navController, categoryId)
+                }
+                composable("product_detail/{productId}") { backStackEntry ->
+                     val productId = backStackEntry.arguments?.getString("productId") ?: ""
+                    ProductScreen(navController, comparisonViewModel, productId)
                 }
                 composable("comparison_screen") {
                     ComparisonScreen(navController, comparisonViewModel)

@@ -158,7 +158,10 @@ fun HomeScreen(
                 contentPadding = PaddingValues(horizontal = 4.dp)
             ) {
                 items(categories) { category ->
-                    CategoryCard(category = category)
+                    CategoryCard(
+                        category = category, 
+                        onClick = { navController.navigate("product_list/${category.id}") }
+                    )
                 }
             }
         }
@@ -196,7 +199,7 @@ fun HomeScreen(
                     name = if (index == 0) "Creca Cophenn" else if (index == 1) "Lalcke Milk" else "Domend Migs",
                     brand = "Brand Sans",
                     color = if (index == 0) Color(0xFFFEF3C7) else if (index == 1) Color(0xFFDBEAFE) else Color(0xFFE0E7FF),
-                    onClick = { navController.navigate("product_detail") }
+                    onClick = { navController.navigate("product_detail/1") }
                 )
             }
         }
@@ -299,10 +302,12 @@ fun ProductCard(name: String, brand: String, color: Color, onClick: () -> Unit) 
 }
 
 @Composable
-fun CategoryCard(category: ParentCategories) {
+fun CategoryCard(category: ParentCategories, onClick: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.width(80.dp)
+        modifier = Modifier
+            .width(80.dp)
+            .clickable(onClick = onClick)
     ) {
         Box(
             modifier = Modifier

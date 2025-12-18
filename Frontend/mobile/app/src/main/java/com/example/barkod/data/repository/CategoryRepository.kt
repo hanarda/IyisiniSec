@@ -6,7 +6,7 @@ import com.example.barkod.data.model.ParentCategories
 import com.example.barkod.data.network.RetrofitClient
 
 class CategoryRepository {
-    private val api: CategoryApi = RetrofitClient.instance
+    private val api: CategoryApi = RetrofitClient.categoryApi
 
     suspend fun getCategories(): List<ParentCategories> {
         return api.getCategories()

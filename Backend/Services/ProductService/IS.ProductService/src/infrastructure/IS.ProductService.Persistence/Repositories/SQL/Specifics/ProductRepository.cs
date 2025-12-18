@@ -21,19 +21,17 @@ namespace IS.ProductService.Persistence.Repositories.SQL.Specifics
 
         public async Task<IEnumerable<Product>> GetProductsByRecursiveCategoryIdAsync(string categoryId)
         {
-            var sql = $@"
+            return await _context.Products
+                                 .FromSqlInterpolated($@"
             WITH RECURSIVE ""CategoryHierarchy"" AS (
                 SELECT ""Id"" FROM ""Categories"" WHERE ""Id"" = {categoryId}
                 UNION ALL
                 SELECT c.""Id"" FROM ""Categories"" c
-                JOIN ""CategoryHierarchy"" ch ON c.""ParentCategoryId"" = ch.""Id""
+                JOIN ""CategoryHierarchy"" ch ON c.""ParentId"" = ch.""Id""
             )
             SELECT p.*
             FROM ""Products"" p
-            WHERE p.""CategoryId"" IN (SELECT ""Id"" FROM ""CategoryHierarchy"");";
-
-            return await _context.Products
-                                 .FromSqlInterpolated($"{sql}")
+            WHERE p.""CategoryId"" IN (SELECT ""Id"" FROM ""CategoryHierarchy"")")
                                  .AsNoTracking()
                                  .ToListAsync();
         }

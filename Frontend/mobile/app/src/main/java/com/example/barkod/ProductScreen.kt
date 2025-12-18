@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -35,25 +36,56 @@ import com.example.barkod.viewmodel.ComparisonViewModel
 import com.example.barkod.data.model.Product
 
 @Composable
-fun ProductScreen(navController: NavController, viewModel: ComparisonViewModel) {
+fun ProductScreen(
+    navController: NavController, 
+    comparisonViewModel: ComparisonViewModel,
+    productId: String,
+    productViewModel: com.example.barkod.viewmodel.ProductViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+) {
     val scrollState = rememberScrollState()
-    val isOverlayVisible by viewModel.isOverlayVisible.collectAsState()
+    val isOverlayVisible by comparisonViewModel.isOverlayVisible.collectAsState()
     
-    // Mock Current Product
-    val currentProduct = Product(
-        id = "1",
-        name = "NUTRI-O's",
-        description = "High-Fiber Whole Grain Cereal",
-        category = "Cereal",
-        nutritionFacts = mapOf(
-            "Calories" to "120",
-            "Fat" to "9g",
-            "Protein" to "7g",
-            "Fiber" to "8g",
-            "Sugar" to "5g"
-        ),
-        ingredients = "Whole Grain Wheat, Sugar, Corn Syrup, Salt, Vitamin E."
-    )
+    val productDetail by productViewModel.productDetail.collectAsState()
+    val isLoading by productViewModel.isLoading.collectAsState()
+    val error by productViewModel.error.collectAsState()
+
+    LaunchedEffect(productId) {
+        productViewModel.getProductDetails(productId)
+    }
+
+    if (isLoading) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        return
+    }
+
+    if (error != null) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text("Error: $error", color = Color.Red)
+        }
+        return
+    }
+
+    val currentProduct = productDetail?.let { detail ->
+        Product(
+            id = detail.id,
+            name = detail.productName,
+            description = detail.brandId ?: "",
+            category = detail.categoryId ?: "",
+            nutritionFacts = detail.nutritionFacts?.let { 
+                 mapOf(
+                    "Calories" to (it.calories?.toString() ?: "0"),
+                    "Fat" to (it.fat?.toString() ?: "0"),
+                    "Protein" to (it.protein?.toString() ?: "0"),
+                    "Carbohydrate" to (it.carbohydrate?.toString() ?: "0"),
+                    "Sugar" to (it.sugars?.toString() ?: "0"),
+                    "Fiber" to (it.fibre?.toString() ?: "0")
+                 )
+            } ?: emptyMap(),
+            ingredients = detail.ingredients?.joinToString { it.name } ?: "No ingredients listed"
+        )
+    } ?: return
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -62,7 +94,7 @@ fun ProductScreen(navController: NavController, viewModel: ComparisonViewModel) 
                 .background(Color(0xFFFDFDF5)) // Light cream background
                 .verticalScroll(scrollState)
                 .padding(16.dp)
-                .padding(16.dp)
+                .padding(bottom = 80.dp) // Add padding for bottom bar/overlay
         ) {
             // Header Section
             Row(
@@ -77,9 +109,7 @@ fun ProductScreen(navController: NavController, viewModel: ComparisonViewModel) 
                         .clip(RoundedCornerShape(16.dp))
                         .background(Color.LightGray)
                 ) {
-                    // In a real app, use Coil or Glide to load image
-                    // Image(painter = painterResource(id = R.drawable.cereal), contentDescription = null, contentScale = ContentScale.Crop)
-                    Text("Image", modifier = Modifier.align(Alignment.Center))
+                     Text("Image", modifier = Modifier.align(Alignment.Center))
                 }
 
                 Spacer(modifier = Modifier.width(16.dp))
@@ -98,9 +128,6 @@ fun ProductScreen(navController: NavController, viewModel: ComparisonViewModel) 
                         modifier = Modifier.padding(vertical = 4.dp)
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    // Allergen Alert
                     Surface(
                         color = Color(0xFFE74C3C), // Red color
                         shape = RoundedCornerShape(24.dp),
@@ -111,14 +138,14 @@ fun ProductScreen(navController: NavController, viewModel: ComparisonViewModel) 
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
-                                imageVector = Icons.Filled.Layers, // Placeholder icon
+                                imageVector = Icons.Filled.Layers, 
                                 contentDescription = null,
                                 tint = Color.White,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Allergen Alert: Contains Wheat",
+                                text = "Allergen Alert: Check Labels",
                                 color = Color.White,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
@@ -134,7 +161,7 @@ fun ProductScreen(navController: NavController, viewModel: ComparisonViewModel) 
             Row(modifier = Modifier.fillMaxWidth()) {
                 Button(
                     onClick = { 
-                        viewModel.addProduct(currentProduct)
+                        comparisonViewModel.addProduct(currentProduct)
                     },
                     modifier = Modifier
                         .weight(1f)
@@ -143,7 +170,7 @@ fun ProductScreen(navController: NavController, viewModel: ComparisonViewModel) 
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.EditNote, // Placeholder for Compare icon
+                        imageVector = Icons.Outlined.EditNote,
                         contentDescription = null,
                         tint = Color(0xFF1A1A1A)
                     )
@@ -159,9 +186,8 @@ fun ProductScreen(navController: NavController, viewModel: ComparisonViewModel) 
                 Spacer(modifier = Modifier.width(16.dp))
 
                 OutlinedButton(
-                    onClick = { /* TODO: Implement Favorite */ },
-                    modifier = Modifier
-                        .size(56.dp),
+                    onClick = { /* TODO */ },
+                    modifier = Modifier.size(56.dp),
                     shape = RoundedCornerShape(12.dp),
                     border = androidx.compose.foundation.BorderStroke(0.dp, Color.Transparent),
                     colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White),
@@ -179,7 +205,7 @@ fun ProductScreen(navController: NavController, viewModel: ComparisonViewModel) 
 
             // Nutritional Highlight
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9)), // Very light green
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9)),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -203,14 +229,14 @@ fun ProductScreen(navController: NavController, viewModel: ComparisonViewModel) 
                     Spacer(modifier = Modifier.width(16.dp))
                     Column {
                         Text(
-                            text = "Nutritional Highlight: High in Fiber.",
+                            text = "Nutritional Highlight",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFF1B5E20)
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Allergen Alert: Contains Wheat",
+                            text = "See nutrition facts below.",
                             fontSize = 14.sp,
                             color = Color(0xFF2E7D32)
                         )
@@ -239,40 +265,16 @@ fun ProductScreen(navController: NavController, viewModel: ComparisonViewModel) 
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF004D40)
                         )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = "Full Details",
-                                fontSize = 12.sp,
-                                color = Color.Gray
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Icon(
-                                imageVector = Icons.Default.Search,
-                                contentDescription = null,
-                                tint = Color.Gray,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
+                    
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), thickness = 0.5.dp, color = Color.LightGray)
 
-                    Text("Serving Size", fontSize = 14.sp, color = Color.Gray)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("Serving Size: 1 cup", fontSize = 16.sp, color = Color(0xFF1A1A1A))
-                        Text("Daily Value", fontSize = 12.sp, color = Color.Gray)
+                    currentProduct.nutritionFacts.forEach { (key, value) ->
+                        NutritionRow(label = key, amount = value, secondaryAmount = "", percentage = "")
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 0.5.dp, color = Color.LightGray)
                     }
-
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp), thickness = 0.5.dp, color = Color.LightGray)
-
-                    NutritionRow(label = "Total Fat", amount = "9g", secondaryAmount = "3g", percentage = "0%")
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 0.5.dp, color = Color.LightGray)
-                    NutritionRow(label = "Protein", amount = "7g", secondaryAmount = "4g", percentage = "1%")
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 0.5.dp, color = Color.LightGray)
-                    NutritionRow(label = "Fiber", amount = "8g", secondaryAmount = "6", percentage = "9%")
                 }
             }
 
@@ -286,32 +288,12 @@ fun ProductScreen(navController: NavController, viewModel: ComparisonViewModel) 
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(24.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Ingredients List",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF004D40)
-                        )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = "Full Details",
-                                fontSize = 12.sp,
-                                color = Color.Gray
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Icon(
-                                imageVector = Icons.Default.Search,
-                                contentDescription = null,
-                                tint = Color.Gray,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
+                    Text(
+                        text = "Ingredients List",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF004D40)
+                    )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = currentProduct.ingredients,
@@ -321,35 +303,27 @@ fun ProductScreen(navController: NavController, viewModel: ComparisonViewModel) 
                     )
                 }
             }
-            
-            Spacer(modifier = Modifier.height(80.dp)) // Bottom padding for scrolling
         }
         
         // Comparison Overlay
         if (isOverlayVisible) {
-            // Transparent scrim to detect clicks outside
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(Color.Black.copy(alpha = 0.5f))
-                    .clickable { viewModel.hideOverlay() }
+                    .clickable { comparisonViewModel.hideOverlay() }
             )
             
             ComparisonOverlay(
-                viewModel = viewModel,
+                viewModel = comparisonViewModel,
+                currentCategoryId = currentProduct.category,
                 onCompareClicked = { navController.navigate("comparison_screen") },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .clickable(enabled = false) {} // Prevent clicks from passing through the overlay itself
+                    .clickable(enabled = false) {}
             )
         }
     }
-}
-
-@Preview
-@Composable
-fun ProductScreenPreview() {
-    // ProductScreen(rememberNavController(), ComparisonViewModel())
 }
 
 @Composable

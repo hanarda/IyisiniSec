@@ -1,28 +1,73 @@
 package com.example.barkod.viewmodel
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.barkod.data.model.Product
+import com.example.barkod.data.model.ProductSummary
+import com.example.barkod.data.repository.ProductRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 class ComparisonViewModel : ViewModel() {
+
+    private val repository = ProductRepository()
 
     private val _selectedProducts = MutableStateFlow<List<Product>>(emptyList())
     val selectedProducts: StateFlow<List<Product>> = _selectedProducts.asStateFlow()
 
     private val _isOverlayVisible = MutableStateFlow(false)
     val isOverlayVisible: StateFlow<Boolean> = _isOverlayVisible.asStateFlow()
+    
+    // Products to suggest in the add dialog
+    private val _suggestedProducts = MutableStateFlow<List<ProductSummary>>(emptyList())
+    val suggestedProducts: StateFlow<List<ProductSummary>> = _suggestedProducts.asStateFlow()
+
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading
 
     fun addProduct(product: Product) {
-        if (_selectedProducts.value.size < 3 && !_selectedProducts.value.contains(product)) {
+        if (_selectedProducts.value.size < 3 && _selectedProducts.value.none { it.id == product.id }) {
             _selectedProducts.value = _selectedProducts.value + product
-            _isOverlayVisible.value = true
+        }
+        _isOverlayVisible.value = true
+    }
+    
+    fun addProductFromSummary(summary: ProductSummary) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            try {
+                val detail = repository.getProductDetails(summary.id)
+                val product = Product(
+                    id = detail.id,
+                    name = detail.productName,
+                    description = detail.brandId ?: "",
+                    category = detail.categoryId ?: "",
+                    nutritionFacts = detail.nutritionFacts?.let { 
+                         mapOf(
+                            "Calories" to (it.calories?.toString() ?: "0"),
+                            "Fat" to (it.fat?.toString() ?: "0"),
+                            "Protein" to (it.protein?.toString() ?: "0"),
+                             "Carbs" to (it.carbohydrate?.toString() ?: "0"),
+                             "Fiber" to (it.fibre?.toString() ?: "0"),
+                             "Sugar" to (it.sugars?.toString() ?: "0")
+                         )
+                    } ?: emptyMap(),
+                    ingredients = detail.ingredients?.joinToString { it.name } ?: "No ingredients listed"
+                )
+                addProduct(product)
+            } catch (e: Exception) {
+                // Handle error
+                e.printStackTrace()
+            } finally {
+                _isLoading.value = false
+            }
         }
     }
 
     fun removeProduct(product: Product) {
-        _selectedProducts.value = _selectedProducts.value - product
+        _selectedProducts.value = _selectedProducts.value.filter { it.id != product.id }
         if (_selectedProducts.value.isEmpty()) {
             _isOverlayVisible.value = false
         }
@@ -41,25 +86,20 @@ class ComparisonViewModel : ViewModel() {
         _isOverlayVisible.value = false
     }
     
-    // Mock Data for "Same Category Products"
-    fun getMockProductsForCategory(category: String): List<Product> {
-        return listOf(
-            Product(
-                id = "2",
-                name = "Healthy O's",
-                description = "Low sugar oat cereal",
-                category = "Cereal",
-                nutritionFacts = mapOf("Fat" to "2g", "Protein" to "5g", "Fiber" to "10g"),
-                ingredients = "Oats, Honey, Salt"
-            ),
-            Product(
-                id = "3",
-                name = "Fiber Max",
-                description = "Maximum fiber wheat bran",
-                category = "Cereal",
-                nutritionFacts = mapOf("Fat" to "1g", "Protein" to "4g", "Fiber" to "14g"),
-                ingredients = "Wheat Bran, Raisins, Sugar"
-            )
-        )
+    fun getProductsForCategory(categoryId: String) {
+        viewModelScope.launch {
+            _isLoading.value = true
+             try {
+                val results = repository.getProductsByCategory(categoryId)
+                 // Filter out already selected products
+                 val currentIds = _selectedProducts.value.map { it.id }.toSet()
+                _suggestedProducts.value = results.filter { it.id !in currentIds }
+            } catch (e: Exception) {
+                _suggestedProducts.value = emptyList()
+                e.printStackTrace()
+            } finally {
+                _isLoading.value = false
+            }
+        }
     }
 }
