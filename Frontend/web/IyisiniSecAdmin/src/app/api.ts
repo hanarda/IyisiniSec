@@ -12,5 +12,5 @@ export const api = createApi({
     },
   }),
   endpoints: () => ({}),
-  tagTypes: ["Brand", "Category", "Product", "ProductVariant", "User"],
+  tagTypes: ["Brand", "Category", "Product", "ProductVariant", "User", "DietaryPreference"],
 });

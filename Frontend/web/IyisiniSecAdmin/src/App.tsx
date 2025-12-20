@@ -9,6 +9,7 @@ import BulkOperationsPage from './pages/BulkOperations'
 import Login from './pages/Login'
 import Unauthorized from './pages/Unauthorized'
 import UsersPage from './pages/Users'
+import DietaryPreferencesPage from './pages/DietaryPreferences'
 import ProductReview from './pages/ProductReview'
 
 // Protected Route komponenti - Auth Context kullanıyor
@@ -57,6 +58,7 @@ const AppRoutes = () => {
                 <Route path="/categories" element={<CategoriesPage />} />
                 <Route path="/products" element={<ProductsPage />} />
                 <Route path="/users" element={<UsersPage />} />
+                <Route path="/preferences/dietary" element={<DietaryPreferencesPage />} />
                 <Route path="/products/review/:id" element={<ProductReview />} />
                 <Route path="/bulk-operations" element={<BulkOperationsPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
