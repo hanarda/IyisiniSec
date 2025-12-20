@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -38,7 +39,8 @@ fun BottomNavigationBar(
     navController: NavController,
     currentDestination: String?,
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 0.dp
+    cornerRadius: Dp = 0.dp,
+    showcaseViewModel: com.example.barkod.ui.showcase.ShowcaseViewModel? = null
 ) {
     val items = listOf(
         NavItem("home", "Ana Sayfa", Icons.Default.Home),
@@ -78,7 +80,12 @@ fun BottomNavigationBar(
                                     popUpTo(navController.graph.startDestinationId)
                                     launchSingleTop = true
                                 }
-                            }
+                            },
+                            modifier = if (item.route == "favorites") {
+                                Modifier.onGloballyPositioned { coordinates ->
+                                    showcaseViewModel?.registerTarget("favorites_tab", coordinates)
+                                }
+                            } else Modifier
                         )
                     }
                 }
@@ -100,7 +107,12 @@ fun BottomNavigationBar(
                                     popUpTo(navController.graph.startDestinationId)
                                     launchSingleTop = true
                                 }
-                            }
+                            },
+                            modifier = if (item.route == "history") {
+                                Modifier.onGloballyPositioned { coordinates ->
+                                    showcaseViewModel?.registerTarget("history_tab", coordinates)
+                                }
+                            } else Modifier
                         )
                     }
                 }
@@ -114,7 +126,10 @@ fun BottomNavigationBar(
                 modifier = Modifier
                     .align(Alignment.Center)
                     .size(56.dp) // Reduced FAB size
-                    .shadow(elevation = 8.dp, shape = CircleShape),
+                    .shadow(elevation = 8.dp, shape = CircleShape)
+                    .onGloballyPositioned { coordinates ->
+                        showcaseViewModel?.registerTarget("scanner_button", coordinates)
+                    },
                 shape = CircleShape
             ) {
                 Icon(
@@ -131,9 +146,13 @@ fun BottomNavigationBar(
 fun BottomNavItem(
     item: NavItem,
     isSelected: Boolean,
-    onItemClick: () -> Unit
+    onItemClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    IconButton(onClick = onItemClick) {
+    IconButton(
+        onClick = onItemClick,
+        modifier = modifier
+    ) {
         Icon(
             imageVector = item.icon,
             contentDescription = item.title,

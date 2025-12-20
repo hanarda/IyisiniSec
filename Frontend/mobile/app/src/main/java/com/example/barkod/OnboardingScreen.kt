@@ -1,164 +1,111 @@
 package com.example.barkod
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.barkod.ui.theme.*
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun OnboardingScreen(navController: NavController) {
-    val pagerState = rememberPagerState(pageCount = { 4 })
+    val pages = listOf(
+        OnboardingPage(
+            title = "Hoş Geldiniz!",
+            description = "Sağlıklı yaşam için yediklerinizi keşfedin. Barkod taratın, ürünleri öğrenin."
+        ),
+        OnboardingPage(
+            title = "Kolay Karşılaştırma",
+            description = "Ürünleri yan yana koyun, besin değerlerini karşılaştırın ve en iyisini seçin."
+        ),
+        OnboardingPage(
+            title = "Geçmişinizi Takip Edin",
+            description = "Yaptığınız karşılaştırmalar kaydedilir. İstediğiniz zaman geri dönüp inceleyin."
+        )
+    )
+
+    val pagerState = rememberPagerState(pageCount = { pages.size })
     val scope = rememberCoroutineScope()
 
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(DarkGreenStart, DarkGreenEnd)
-                )
-            )
+            .background(Color.White)
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize()
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) { page ->
+            OnboardingPageContent(page = pages[page])
+        }
+
+        Row(
+            modifier = Modifier
+                .height(50.dp)
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center
         ) {
-            // Language Selection (Mock)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.End
-            ) {
-                Text(
-                    text = "TR",
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.clickable { /* Toggle Language */ }
+            repeat(pages.size) { iteration ->
+                val color = if (pagerState.currentPage == iteration) Color(0xFF2ECC71) else Color.LightGray
+                Box(
+                    modifier = Modifier
+                        .padding(4.dp)
+                        .clip(CircleShape)
+                        .background(color)
+                        .size(10.dp)
                 )
-            }
-
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-            ) { page ->
-                OnboardingSlide(page = page)
-            }
-
-            // Navigation Controls
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Back Button
-                if (pagerState.currentPage > 0) {
-                    IconButton(onClick = {
-                        scope.launch {
-                            pagerState.animateScrollToPage(pagerState.currentPage - 1)
-                        }
-                    }) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back",
-                            tint = Color.White
-                        )
-                    }
-                } else {
-                    Spacer(modifier = Modifier.size(48.dp))
-                }
-
-                // Indicators
-                Row(
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    repeat(4) { iteration ->
-                        val color = if (pagerState.currentPage == iteration) LimeGreenStart else Color.White.copy(alpha = 0.5f)
-                        Box(
-                            modifier = Modifier
-                                .padding(4.dp)
-                                .clip(CircleShape)
-                                .background(color)
-                                .size(if (pagerState.currentPage == iteration) 12.dp else 8.dp)
-                        )
-                    }
-                }
-
-                // Skip / Start Button
-                if (pagerState.currentPage == 3) {
-                    Button(
-                        onClick = { navController.navigate("register") },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.Transparent
-                        ),
-                        contentPadding = PaddingValues(0.dp),
-                        modifier = Modifier
-                            .height(48.dp)
-                            .background(
-                                brush = Brush.horizontalGradient(
-                                    colors = listOf(LimeGreenStart, LimeGreenEnd)
-                                ),
-                                shape = RoundedCornerShape(24.dp)
-                            )
-                    ) {
-                        Text(
-                            text = "Başlayalım",
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 24.dp)
-                        )
-                    }
-                } else {
-                    TextButton(
-                        onClick = { navController.navigate("register") },
-                        modifier = Modifier
-                            .border(1.dp, Color.White, RoundedCornerShape(24.dp))
-                            .height(40.dp)
-                    ) {
-                        Text(
-                            text = "Atla",
-                            color = Color.White
-                        )
-                    }
-                }
             }
         }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(
+            onClick = {
+                if (pagerState.currentPage < pages.size - 1) {
+                    scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                } else {
+                    navController.navigate("login") {
+                        popUpTo("onboarding") { inclusive = true }
+                    }
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp)
+                .height(50.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2ECC71)),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Text(
+                text = if (pagerState.currentPage < pages.size - 1) "İlerle" else "Başla",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+        
+        Spacer(modifier = Modifier.height(32.dp))
     }
 }
 
 @Composable
-fun OnboardingSlide(page: Int) {
+fun OnboardingPageContent(page: OnboardingPage) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -166,110 +113,41 @@ fun OnboardingSlide(page: Int) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        // White Overlay Card
-        Card(
-            colors = CardDefaults.cardColors(
-                containerColor = Color.White.copy(alpha = 0.9f)
-            ),
-            shape = RoundedCornerShape(16.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-            modifier = Modifier.fillMaxWidth()
+        // Placeholder for illustration
+        Box(
+            modifier = Modifier
+                .size(200.dp)
+                .background(Color(0xFFE8F5E9), CircleShape),
+            contentAlignment = Alignment.Center
         ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                when (page) {
-                    0 -> SlideContent(
-                        title = "Hoş Geldin",
-                        description = "Sağlığınızı barkodla kolayca takip edin. Premium koruma, anında raporlar.",
-                        subText = "Güvenli ve hızlı.",
-                        icon = { Icon(Icons.Default.CheckCircle, contentDescription = null, tint = DarkGreenStart, modifier = Modifier.size(64.dp)) }
-                    )
-                    1 -> SlideContent(
-                        title = "Özellikler",
-                        description = "Her taramada sağlığınızı bir adım ileri taşıyın.",
-                        customContent = {
-                            Column(horizontalAlignment = Alignment.Start) {
-                                FeatureItem("Barkod tarama ile besin analizi")
-                                FeatureItem("Günlük sağlık raporu")
-                                FeatureItem("Kişiselleştirilmiş öneriler")
-                            }
-                        }
-                    )
-                    2 -> SlideContent(
-                        title = "Güvenlik",
-                        description = "Verileriniz %100 güvende. Premium şifreleme ile korunuyor.",
-                        icon = { Icon(Icons.Default.Security, contentDescription = null, tint = DarkGreenStart, modifier = Modifier.size(64.dp)) }
-                    )
-                    3 -> SlideContent(
-                        title = "Başla",
-                        description = "Hazır mısınız? Sağlığınız için kaydolun.",
-                        icon = { Icon(Icons.Default.Check, contentDescription = null, tint = LimeGreenStart, modifier = Modifier.size(80.dp)) }
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun SlideContent(
-    title: String,
-    description: String,
-    subText: String? = null,
-    icon: @Composable (() -> Unit)? = null,
-    customContent: @Composable (() -> Unit)? = null
-) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        if (icon != null) {
-            icon()
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-        
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = DarkGreenEnd
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = description,
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-            color = Color.Gray
-        )
-        
-        if (subText != null) {
-            Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = subText,
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.Gray
+                text = page.title.first().toString(),
+                fontSize = 80.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF2ECC71)
             )
         }
-
-        if (customContent != null) {
-            Spacer(modifier = Modifier.height(16.dp))
-            customContent()
-        }
-    }
-}
-
-@Composable
-fun FeatureItem(text: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(vertical = 4.dp)
-    ) {
-        Icon(
-            imageVector = Icons.Default.CheckCircle,
-            contentDescription = null,
-            tint = LimeGreenEnd,
-            modifier = Modifier.size(20.dp)
+        
+        Spacer(modifier = Modifier.height(48.dp))
+        
+        Text(
+            text = page.title,
+            fontSize = 28.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            color = Color(0xFF1A1A1A)
         )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(text = text, color = Color.DarkGray)
+        
+        Spacer(modifier = Modifier.height(16.dp))
+        
+        Text(
+            text = page.description,
+            fontSize = 16.sp,
+            textAlign = TextAlign.Center,
+            color = Color.Gray,
+            lineHeight = 24.sp
+        )
     }
 }
+
+data class OnboardingPage(val title: String, val description: String)

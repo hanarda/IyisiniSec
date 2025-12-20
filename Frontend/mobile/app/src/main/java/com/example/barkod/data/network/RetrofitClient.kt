@@ -1,6 +1,7 @@
 package com.example.barkod.data.network
 
 import com.example.barkod.data.api.CategoryApi
+import com.example.barkod.data.api.PreferencesApi
 import com.example.barkod.data.api.ProductApi
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -32,5 +33,9 @@ object RetrofitClient {
 
     val productApi: ProductApi by lazy {
         retrofit.create(ProductApi::class.java)
+    }
+
+    val preferencesApi: PreferencesApi by lazy {
+        retrofit.create(PreferencesApi::class.java)
     }
 }

@@ -33,7 +33,9 @@ namespace IS.ProductService.Application.Mapping
             CreateMap<Category, GetAllCategoriesWithoutPagingQueryResult>().ReverseMap();
 
             CreateMap<Product, GetProductByBarcodeQueryResult>().ReverseMap();
-            CreateMap<Product, GetProductsByRecursiveCategoryIdQueryResult>().ReverseMap();
+            CreateMap<Product, GetProductsByRecursiveCategoryIdQueryResult>()
+                .ForMember(dest => dest.PrimaryImageUrl, opt => opt.MapFrom(src => src.ProductImages != null && src.ProductImages.Any() ? src.ProductImages.OrderBy(x => x.Order).FirstOrDefault().ImageUrl : null))
+                .ReverseMap();
             CreateMap<Product, CreateAdminProductCommand>().ReverseMap();
 
             CreateMap<ProductIngredients, CreateProductIngredientsCommand>().ReverseMap();

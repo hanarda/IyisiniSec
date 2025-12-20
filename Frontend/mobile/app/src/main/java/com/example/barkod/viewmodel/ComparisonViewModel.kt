@@ -1,18 +1,22 @@
 package com.example.barkod.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.barkod.data.model.ComparisonHistoryItem
 import com.example.barkod.data.model.Product
 import com.example.barkod.data.model.ProductSummary
+import com.example.barkod.data.repository.LocalHistoryRepository
 import com.example.barkod.data.repository.ProductRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class ComparisonViewModel : ViewModel() {
+class ComparisonViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = ProductRepository()
+    private val historyRepository = LocalHistoryRepository(application)
 
     private val _selectedProducts = MutableStateFlow<List<Product>>(emptyList())
     val selectedProducts: StateFlow<List<Product>> = _selectedProducts.asStateFlow()
@@ -102,5 +106,17 @@ class ComparisonViewModel : ViewModel() {
                 _isLoading.value = false
             }
         }
+    }
+
+    fun saveCurrentComparison() {
+        if (_selectedProducts.value.isNotEmpty()) {
+            val historyItem = ComparisonHistoryItem(products = _selectedProducts.value)
+            historyRepository.saveHistoryItem(historyItem)
+        }
+    }
+
+    fun loadComparison(products: List<Product>) {
+        _selectedProducts.value = products
+        _isOverlayVisible.value = true
     }
 }

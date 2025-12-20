@@ -33,6 +33,7 @@ namespace IS.ProductService.Persistence.Repositories.SQL.Specifics
             FROM ""Products"" p
             WHERE p.""CategoryId"" IN (SELECT ""Id"" FROM ""CategoryHierarchy"")
             AND p.""IsFinal"" = TRUE")
+                                 .Include(p => p.ProductImages)
                                  .AsNoTracking()
                                  .ToListAsync();
         }

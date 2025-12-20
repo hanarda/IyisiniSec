@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.barkod.viewmodel.ComparisonViewModel
@@ -40,7 +41,8 @@ fun ProductScreen(
     navController: NavController, 
     comparisonViewModel: ComparisonViewModel,
     productId: String,
-    productViewModel: com.example.barkod.viewmodel.ProductViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    productViewModel: com.example.barkod.viewmodel.ProductViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
+    showcaseViewModel: com.example.barkod.ui.showcase.ShowcaseViewModel? = null
 ) {
     val scrollState = rememberScrollState()
     val isOverlayVisible by comparisonViewModel.isOverlayVisible.collectAsState()
@@ -51,6 +53,20 @@ fun ProductScreen(
 
     LaunchedEffect(productId) {
         productViewModel.getProductDetails(productId)
+    }
+
+    val toastMessage by productViewModel.toastMessage.collectAsState()
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    LaunchedEffect(toastMessage) {
+        toastMessage?.let {
+            android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_SHORT).show()
+            productViewModel.clearToastMessage()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        comparisonViewModel.hideOverlay()
     }
 
     if (isLoading) {
@@ -170,7 +186,10 @@ fun ProductScreen(
                     },
                     modifier = Modifier
                         .weight(1f)
-                        .height(56.dp),
+                        .height(56.dp)
+                        .onGloballyPositioned { coordinates ->
+                            showcaseViewModel?.registerTarget("compare_button", coordinates)
+                        },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF95D586)), // Light Green
                     shape = RoundedCornerShape(12.dp)
                 ) {
@@ -191,8 +210,14 @@ fun ProductScreen(
                 Spacer(modifier = Modifier.width(16.dp))
 
                 OutlinedButton(
-                    onClick = { /* TODO */ },
-                    modifier = Modifier.size(56.dp),
+                    onClick = { 
+                        productViewModel.addFavorite(productId)
+                    },
+                    modifier = Modifier
+                        .size(56.dp)
+                        .onGloballyPositioned { coordinates ->
+                            showcaseViewModel?.registerTarget("favorite_button", coordinates)
+                        },
                     shape = RoundedCornerShape(12.dp),
                     border = androidx.compose.foundation.BorderStroke(0.dp, Color.Transparent),
                     colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White),
@@ -212,7 +237,9 @@ fun ProductScreen(
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9)),
                 shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().onGloballyPositioned { coordinates ->
+                    showcaseViewModel?.registerTarget("product_content_section", coordinates)
+                }
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp),
@@ -322,7 +349,11 @@ fun ProductScreen(
             ComparisonOverlay(
                 viewModel = comparisonViewModel,
                 currentCategoryId = currentProduct.categoryId,
-                onCompareClicked = { navController.navigate("comparison_screen") },
+                onCompareClicked = { 
+                    comparisonViewModel.saveCurrentComparison()
+                    comparisonViewModel.hideOverlay()
+                    navController.navigate("comparison_screen") 
+                },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .clickable(enabled = false) {}

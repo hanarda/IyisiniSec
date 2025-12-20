@@ -1,5 +1,4 @@
 
-
 package com.example.barkod
 
 import android.os.Bundle
@@ -100,6 +99,25 @@ fun AppNavigation() {
 
     // ViewModel for Comparison
     val comparisonViewModel = androidx.lifecycle.viewmodel.compose.viewModel<com.example.barkod.viewmodel.ComparisonViewModel>()
+    // ViewModel for Showcase (Tour)
+    val showcaseViewModel = androidx.lifecycle.viewmodel.compose.viewModel<com.example.barkod.ui.showcase.ShowcaseViewModel>()
+
+    // Trigger tour on Home entry
+    androidx.compose.runtime.LaunchedEffect(currentRoute) {
+        if (currentRoute == "home") {
+            showcaseViewModel.startTour()
+        }
+    }
+    
+    // Listen for tour navigation events
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        showcaseViewModel.navigationEvents.collect { route ->
+            navController.navigate(route) {
+                // Avoid stacking
+                launchSingleTop = true
+            }
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -118,9 +136,16 @@ fun AppNavigation() {
                 composable("onboarding") { OnboardingScreen(navController) }
                 composable("login") { LoginScreen(navController) }
                 composable("register") { RegisterScreen(navController) }
-                composable("home") { HomeScreen(navController) }
-                composable("favorites") { FavoritesScreen() }
-                composable("history") { HistoryScreen() }
+                composable("home") { 
+                    HomeScreen(
+                        navController = navController,
+                        showcaseViewModel = showcaseViewModel
+                    ) 
+                }
+                composable("favorites") { FavoritesScreen(navController) }
+                composable("history") { 
+                    HistoryScreen(navController = navController, comparisonViewModel = comparisonViewModel, showcaseViewModel = showcaseViewModel) 
+                }
                 composable("profile") { ProfileScreen() }
                 composable("scanner") { BarcodeScannerScreen(navController = navController) }
                 composable("ingredients_capture/{barcode}") { backStackEntry ->
@@ -133,11 +158,11 @@ fun AppNavigation() {
                 }
                 composable("product_list/{categoryId}") { backStackEntry ->
                     val categoryId = backStackEntry.arguments?.getString("categoryId") ?: ""
-                    ProductListScreen(navController, categoryId)
+                    ProductListScreen(navController, categoryId, showcaseViewModel = showcaseViewModel)
                 }
                 composable("product_detail/{productId}") { backStackEntry ->
-                     val productId = backStackEntry.arguments?.getString("productId") ?: ""
-                    ProductScreen(navController, comparisonViewModel, productId)
+                    val productId = backStackEntry.arguments?.getString("productId") ?: ""
+                    ProductScreen(navController, comparisonViewModel, productId, showcaseViewModel = showcaseViewModel)
                 }
                 composable("comparison_screen") {
                     ComparisonScreen(navController, comparisonViewModel)
@@ -188,8 +213,12 @@ fun AppNavigation() {
             BottomNavigationBar(
                 navController = navController,
                 currentDestination = currentRoute,
-                cornerRadius = animatedCornerRadius
+                cornerRadius = animatedCornerRadius,
+                showcaseViewModel = showcaseViewModel
             )
         }
+        
+        // Guided Tour Overlay
+        com.example.barkod.ui.showcase.ShowcaseOverlay(viewModel = showcaseViewModel)
     }
 }

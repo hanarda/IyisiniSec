@@ -30,9 +30,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -41,6 +47,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -50,12 +57,14 @@ import androidx.navigation.NavController
 @Composable
 fun HomeScreen(
     navController: NavController,
-    viewModel: com.example.barkod.viewmodel.HomeViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    viewModel: com.example.barkod.viewmodel.HomeViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
+    showcaseViewModel: com.example.barkod.ui.showcase.ShowcaseViewModel? = null
 ) {
     val scrollState = rememberScrollState()
     val categories by viewModel.categories.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
+    var showSettingsMenu by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -88,7 +97,24 @@ fun HomeScreen(
                         .size(32.dp)
                         .background(Color(0xFFF1F5F9), CircleShape)
                         .padding(4.dp)
+                        .clickable { showSettingsMenu = true }
+                        .onGloballyPositioned { coordinates ->
+                            showcaseViewModel?.registerTarget("settings_button", coordinates)
+                        }
                 )
+                
+                DropdownMenu(
+                    expanded = showSettingsMenu,
+                    onDismissRequest = { showSettingsMenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Tanıtımı Tekrarla") },
+                        onClick = {
+                            showSettingsMenu = false
+                            showcaseViewModel?.forceStartTour()
+                        }
+                    )
+                }
             }
         }
 
@@ -158,9 +184,18 @@ fun HomeScreen(
                 contentPadding = PaddingValues(horizontal = 4.dp)
             ) {
                 items(categories) { category ->
+                    val isSut = category.categoryName.contains("süt", ignoreCase = true) || category.categoryName.contains("milk", ignoreCase = true)
                     CategoryCard(
                         category = category, 
-                        onClick = { navController.navigate("product_list/${category.id}") }
+                        onClick = { navController.navigate("product_list/${category.id}") },
+                        modifier = if (isSut) {
+                            LaunchedEffect(category.id) {
+                                showcaseViewModel?.updateSutCategoryId(category.id)
+                            }
+                            Modifier.onGloballyPositioned { coordinates ->
+                                showcaseViewModel?.registerTarget("category_card_sut", coordinates)
+                            }
+                        } else Modifier
                     )
                 }
             }
@@ -302,10 +337,10 @@ fun ProductCard(name: String, brand: String, color: Color, onClick: () -> Unit) 
 }
 
 @Composable
-fun CategoryCard(category: ParentCategories, onClick: () -> Unit) {
+fun CategoryCard(category: ParentCategories, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
+        modifier = modifier
             .width(80.dp)
             .clickable(onClick = onClick)
     ) {

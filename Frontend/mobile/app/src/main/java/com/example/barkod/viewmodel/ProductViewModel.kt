@@ -53,4 +53,36 @@ class ProductViewModel : ViewModel() {
             }
         }
     }
+    private val preferencesRepository = com.example.barkod.data.repository.PreferencesRepository()
+
+    private val _toastMessage = MutableStateFlow<String?>(null)
+    val toastMessage: StateFlow<String?> = _toastMessage
+
+    fun clearToastMessage() {
+        _toastMessage.value = null
+    }
+
+    fun addFavorite(productId: String) {
+        viewModelScope.launch {
+            try {
+                // Use hardcoded user ID for now
+                val userId = com.example.barkod.data.SessionManager.USER_ID
+                val response = preferencesRepository.addFavorite(userId, productId)
+                
+                if (response.isSuccessful) {
+                    _toastMessage.value = "Favorilere eklendi"
+                } else {
+                    // Start reading the error body
+                    val errorBody = response.errorBody()?.string() 
+                    if (errorBody != null && errorBody.contains("already in favorites")) {
+                         _toastMessage.value = "Bu ürün zaten favorilerinizde"
+                    } else {
+                         _toastMessage.value = "Favorilere eklenirken hata oluştu"
+                    }
+                }
+            } catch (e: Exception) {
+                _toastMessage.value = "Bağlantı hatası: ${e.message}"
+            }
+        }
+    }
 }

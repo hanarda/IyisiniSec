@@ -15,4 +15,3 @@ namespace IS.UserIAMService.Dtos
     public record UserDietaryPreferenceDto(string DietaryPreferenceId, string Name, string? Description, DietaryPreferenceType Type);
     public record CreateUserDietaryPreferenceDto(string UserId, string DietaryPreferenceId);
 }
-
