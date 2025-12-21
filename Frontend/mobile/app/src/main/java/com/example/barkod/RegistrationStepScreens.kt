@@ -25,6 +25,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.barkod.ui.theme.VibrantGreen
+import com.example.barkod.util.Config
+import com.example.barkod.viewmodel.AuthViewModel
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun RegistrationHeader(
@@ -125,8 +130,18 @@ fun RegistrationTextField(
 }
 
 @Composable
-fun UsernameInputScreen(navController: NavController, onNext: (String) -> Unit) {
+fun UsernameInputScreen(navController: NavController, authViewModel: AuthViewModel, onNext: (String) -> Unit) {
     var username by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val syncResult by authViewModel.syncResult.collectAsState()
+    val isSyncing by authViewModel.isSyncing.collectAsState()
+
+    LaunchedEffect(syncResult) {
+        if (syncResult == true) {
+            navController.navigate("home") { popUpTo(0) }
+            authViewModel.resetSyncResult()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -192,7 +207,11 @@ fun UsernameInputScreen(navController: NavController, onNext: (String) -> Unit) 
         Spacer(modifier = Modifier.height(24.dp))
 
         OutlinedButton(
-            onClick = { /* Mock Google Action */ },
+            onClick = {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(Config.getKeycloakAuthUrl()))
+                context.startActivity(intent)
+            },
+            enabled = !isSyncing,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(64.dp),
@@ -201,9 +220,13 @@ fun UsernameInputScreen(navController: NavController, onNext: (String) -> Unit) 
             colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.Black)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                GoogleIcon()
+                if (isSyncing) {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp), color = VibrantGreen)
+                } else {
+                    GoogleIcon()
+                }
                 Spacer(modifier = Modifier.width(12.dp))
-                Text("Google ile devam et", fontWeight = FontWeight.Medium, fontSize = 16.sp)
+                Text(if (isSyncing) "Senkronize ediliyor..." else "Google ile devam et", fontWeight = FontWeight.Medium, fontSize = 16.sp)
             }
         }
     }

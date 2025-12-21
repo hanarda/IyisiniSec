@@ -43,4 +43,22 @@ namespace IS.UserIAMService.Dtos
 
     // Şifre güncelleme için DTO
     public record UpdatePasswordDto(string NewPassword, bool Temporary = false);
+
+    // Google Sync için DTO
+    public record SyncUserDto(List<string>? DietaryPreferenceIds);
+
+    // Yeni kullanıcı oluşturma için DTO
+    public record CreateUserDto(
+        string Username,
+        string Email,
+        string FirstName,
+        string LastName);
+
+    public record UserDto(
+        string Id,
+        string Username,
+        string Email,
+        string FirstName,
+        string LastName);
 }
+

@@ -1,13 +1,41 @@
-﻿using IS.UserIAMService.Dtos;
+﻿using System.Security.Claims;
+using IS.UserIAMService.Dtos;
 using IS.UserIAMService.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IS.UserIAMService.Controllers
 {
     [Route("api/[controller]/[action]")]
     [ApiController]
-    public class AuthController(IKeycloakService keycloakService) : ControllerBase
+    public class AuthController(IKeycloakService keycloakService, IHybridAuthService hybridAuthService, IUserService userService) : ControllerBase
     {
+
+        public IActionResult RedirectToGoogle()
+        {
+            var keycloakUrl = keycloakService.RedirectToGoogle();
+
+            return Redirect(keycloakUrl); 
+        }
+
+        [HttpPost]
+        [Authorize]
+        public async Task<IActionResult> SyncGoogleUser([FromBody] SyncUserDto? syncDto)
+        {
+            try
+            {
+                var result = await hybridAuthService.SyncUserAsync(User, syncDto);
+                return Ok(new { success = true, message = "User sync successful" });
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized(new { success = false, message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, message = ex.Message });
+            }
+        }
 
         [HttpPost]
         public async Task<IActionResult> LoginMobile([FromBody] LoginDto loginDto)
@@ -20,6 +48,7 @@ namespace IS.UserIAMService.Controllers
         {
             return await HandleLoginAsync(loginDto, isAdminWeb: true);
         }
+
         private async Task<IActionResult> HandleLoginAsync(LoginDto loginDto, bool isAdminWeb)
         {
             try
@@ -50,6 +79,7 @@ namespace IS.UserIAMService.Controllers
             }
         }
 
+
         [HttpPost]
         public async Task<IActionResult> Register([FromBody] RegisterDto registerDto)
         {
@@ -59,6 +89,15 @@ namespace IS.UserIAMService.Controllers
                 
                 if (result)
                 {
+                    var userDto = new CreateUserDto(
+                        registerDto.UserName,
+                        registerDto.Email,
+                        registerDto.FirstName,
+                        registerDto.LastName
+                    );
+
+                    await userService.CreateAsync(userDto);
+
                     return Created(string.Empty, new
                     {
                         success = true,

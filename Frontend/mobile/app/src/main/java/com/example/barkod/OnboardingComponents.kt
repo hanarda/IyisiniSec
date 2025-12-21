@@ -78,7 +78,7 @@ fun GoogleIcon() {
         modifier = Modifier
             .size(24.dp)
             .clip(CircleShape)
-            .background(Color.White)
+            .background(Color.White )
             .border(1.dp, Color.LightGray.copy(alpha = 0.3f), CircleShape),
         contentAlignment = Alignment.Center
     ) {

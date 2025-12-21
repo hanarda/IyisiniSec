@@ -6,7 +6,7 @@ namespace IS.UserIAMService.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class UsersController(IUserService userService) : ControllerBase
+    public class UsersController(IKeyCloakUserService userService) : ControllerBase
     {
 
         [HttpGet]
@@ -39,9 +39,6 @@ namespace IS.UserIAMService.Controllers
             }
         }
 
-        /// <summary>
-        /// Son kayıt olan 5 kullanıcıyı getirir
-        /// </summary>
         [HttpGet("latest")]
         public async Task<IActionResult> GetLastFiveUsers()
         {
@@ -57,9 +54,6 @@ namespace IS.UserIAMService.Controllers
         }
 
 
-        /// <summary>
-        /// Kullanıcı sayısını getirir
-        /// </summary>
         [HttpGet("count")]
         public async Task<IActionResult> GetUserCount()
         {
@@ -74,9 +68,6 @@ namespace IS.UserIAMService.Controllers
             }
         }
 
-        /// <summary>
-        /// ID ile kullanıcı getirir
-        /// </summary>
         [HttpGet("{userId}")]
         public async Task<IActionResult> GetUserById(string userId)
         {
@@ -94,9 +85,6 @@ namespace IS.UserIAMService.Controllers
             }
         }
 
-        /// <summary>
-        /// Kullanıcı arar (pagination destekli)
-        /// </summary>
         [HttpGet("search")]
         public async Task<IActionResult> SearchUsers([FromQuery] string? search, [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
         {
@@ -120,9 +108,6 @@ namespace IS.UserIAMService.Controllers
             }
         }
 
-        /// <summary>
-        /// Kullanıcı bilgilerini günceller
-        /// </summary>
         [HttpPut("{userId}")]
         public async Task<IActionResult> UpdateUser(string userId, [FromBody] UpdateUserDto dto)
         {
@@ -143,9 +128,6 @@ namespace IS.UserIAMService.Controllers
             }
         }
 
-        /// <summary>
-        /// Kullanıcı şifresini günceller
-        /// </summary>
         [HttpPut("{userId}/password")]
         public async Task<IActionResult> UpdatePassword(string userId, [FromBody] UpdatePasswordDto dto)
         {
@@ -166,9 +148,6 @@ namespace IS.UserIAMService.Controllers
             }
         }
 
-        /// <summary>
-        /// Kullanıcıyı siler
-        /// </summary>
         [HttpDelete("{userId}")]
         public async Task<IActionResult> DeleteUser(string userId)
         {

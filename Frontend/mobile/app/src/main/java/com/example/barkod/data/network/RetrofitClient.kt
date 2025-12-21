@@ -1,15 +1,17 @@
 package com.example.barkod.data.network
 
+import com.example.barkod.data.api.AuthApi
 import com.example.barkod.data.api.CategoryApi
 import com.example.barkod.data.api.PreferencesApi
 import com.example.barkod.data.api.ProductApi
+import com.example.barkod.util.Config
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
-    private const val BASE_URL = "http://localhost:5241/" // Emulator localhost
+    private const val BASE_URL = Config.API_GATEWAY_URL
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY
@@ -37,5 +39,9 @@ object RetrofitClient {
 
     val preferencesApi: PreferencesApi by lazy {
         retrofit.create(PreferencesApi::class.java)
+    }
+
+    val authApi: AuthApi by lazy {
+        retrofit.create(AuthApi::class.java)
     }
 }

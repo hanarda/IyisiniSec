@@ -24,9 +24,24 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.barkod.ui.theme.*
+import com.example.barkod.util.Config
+import com.example.barkod.viewmodel.AuthViewModel
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
-fun LoginScreen(navController: NavController) {
+fun LoginScreen(navController: NavController, authViewModel: AuthViewModel) {
+    val context = LocalContext.current
+    val syncResult by authViewModel.syncResult.collectAsState()
+    val isSyncing by authViewModel.isSyncing.collectAsState()
+
+    LaunchedEffect(syncResult) {
+        if (syncResult == true) {
+            navController.navigate("home") { popUpTo(0) }
+            authViewModel.resetSyncResult()
+        }
+    }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
@@ -133,7 +148,11 @@ fun LoginScreen(navController: NavController) {
         Spacer(modifier = Modifier.height(24.dp))
 
         OutlinedButton(
-            onClick = { /* Mock Google Action */ },
+            onClick = {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(Config.getKeycloakAuthUrl()))
+                context.startActivity(intent)
+            },
+            enabled = !isSyncing,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(64.dp),
@@ -143,9 +162,13 @@ fun LoginScreen(navController: NavController) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Proper Google Icon Representation
-                GoogleIcon()
+                if (isSyncing) {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp), color = VibrantGreen)
+                } else {
+                    GoogleIcon()
+                }
                 Spacer(modifier = Modifier.width(12.dp))
-                Text("Google ile devam et", fontWeight = FontWeight.Medium, fontSize = 16.sp)
+                Text(if (isSyncing) "Senkronize ediliyor..." else "Google ile devam et", fontWeight = FontWeight.Medium, fontSize = 16.sp)
             }
         }
 

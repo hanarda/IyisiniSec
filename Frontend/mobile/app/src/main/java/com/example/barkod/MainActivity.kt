@@ -47,23 +47,38 @@ import com.example.barkod.ProfileScreen
 import com.example.barkod.ui.theme.BarkodTheme
 
 class MainActivity : ComponentActivity() {
+    private val deepLinkFlow = kotlinx.coroutines.flow.MutableSharedFlow<android.net.Uri>(extraBufferCapacity = 1)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        handleIntent(intent)
         setContent {
             BarkodTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    AppNavigation()
+                    AppNavigation(deepLinkFlow)
                 }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: android.content.Intent) {
+        val appLinkData: android.net.Uri? = intent.data
+        if (appLinkData != null && appLinkData.scheme == "iyisinisec" && appLinkData.host == "callback") {
+            deepLinkFlow.tryEmit(appLinkData)
         }
     }
 }
 
 @Composable
-fun AppNavigation() {
+fun AppNavigation(deepLinkFlow: kotlinx.coroutines.flow.SharedFlow<android.net.Uri>? = null) {
     val navController = rememberNavController()
     val currentBackStackEntry = navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry.value?.destination?.route
@@ -115,6 +130,23 @@ fun AppNavigation() {
             }
         }
     )
+
+    // Auth ViewModel
+    val authViewModel = androidx.lifecycle.viewmodel.compose.viewModel<com.example.barkod.viewmodel.AuthViewModel>(
+        factory = object : androidx.lifecycle.ViewModelProvider.Factory {
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                return com.example.barkod.viewmodel.AuthViewModel(preferenceManager) as T
+            }
+        }
+    )
+
+    // Handle deep link events
+    androidx.compose.runtime.LaunchedEffect(deepLinkFlow) {
+        deepLinkFlow?.collect { uri ->
+            // In a real flow, we'd extract 'code' from uri and pass it to syncGoogleUser
+            authViewModel.syncGoogleUser()
+        }
+    }
 
     // Trigger tour on Home entry
     androidx.compose.runtime.LaunchedEffect(currentRoute) {
@@ -201,7 +233,7 @@ fun AppNavigation() {
 
                 // Registration Steps
                 composable("username_input") { 
-                    UsernameInputScreen(navController) { username -> 
+                    UsernameInputScreen(navController, authViewModel) { username -> 
                         navController.navigate("name_input") 
                     } 
                 }
@@ -217,7 +249,7 @@ fun AppNavigation() {
                     } 
                 }
 
-                composable("login") { LoginScreen(navController) }
+                composable("login") { LoginScreen(navController, authViewModel) }
                 composable("register") { RegisterScreen(navController) }
                 composable("home") { 
                     HomeScreen(
