@@ -300,7 +300,7 @@ fun RegisterScreen(navController: NavController) {
                             // Placeholder for Google Icon
                             Text(text = "G", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Color.Blue) 
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(text = "Google ile Kayıt Ol")
+                            Text(text = "Google ile devam et")
                         }
                     }
 

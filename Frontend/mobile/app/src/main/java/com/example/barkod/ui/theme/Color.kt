@@ -16,4 +16,7 @@ val DarkGreenEnd = Color(0xFF15803D)
 val LimeGreenStart = Color(0xFF9EF01A)
 val LimeGreenEnd = Color(0xFF38A169)
 val FocusGreen = Color(0xFF38A169)
+val VibrantGreen = Color(0xFF39CC4A)
+val AIBlue = Color(0xFF2196F3)
+val LightGrayBg = Color(0xFFF7F9FB)
 val ErrorRed = Color(0xFFFF0000) // Basic error red, can be adjusted

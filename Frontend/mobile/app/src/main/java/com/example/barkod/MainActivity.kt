@@ -14,6 +14,9 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Fastfood
+import androidx.compose.material.icons.filled.RestaurantMenu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -25,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -101,6 +105,16 @@ fun AppNavigation() {
     val comparisonViewModel = androidx.lifecycle.viewmodel.compose.viewModel<com.example.barkod.viewmodel.ComparisonViewModel>()
     // ViewModel for Showcase (Tour)
     val showcaseViewModel = androidx.lifecycle.viewmodel.compose.viewModel<com.example.barkod.ui.showcase.ShowcaseViewModel>()
+    
+    // Preference ViewModel
+    val preferenceManager = remember { com.example.barkod.data.PreferenceManager(navController.context) }
+    val preferenceViewModel = androidx.lifecycle.viewmodel.compose.viewModel<com.example.barkod.viewmodel.PreferenceViewModel>(
+        factory = object : androidx.lifecycle.ViewModelProvider.Factory {
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                return com.example.barkod.viewmodel.PreferenceViewModel(preferenceManager) as T
+            }
+        }
+    )
 
     // Trigger tour on Home entry
     androidx.compose.runtime.LaunchedEffect(currentRoute) {
@@ -134,6 +148,75 @@ fun AppNavigation() {
                 modifier = Modifier.padding(innerPadding)
             ) {
                 composable("onboarding") { OnboardingScreen(navController) }
+                
+                // Preference Flow
+                composable("disease_question") {
+                    PreferenceQuestionScreen(
+                        navController = navController,
+                        title = "Sizi biraz tanıyalım",
+                        question = "Beslenme alışkanlıklarınızı etkileyen tıbbi bir durumunuz var mı?",
+                        onYes = { navController.navigate("disease_selection") },
+                        onNo = { navController.navigate("dietary_question") },
+                        currentStep = 0
+                    )
+                }
+                composable("disease_selection") {
+                    PreferenceSelectionScreen(
+                        navController = navController,
+                        viewModel = preferenceViewModel,
+                        type = 0,
+                        title = "Beslenme durumunuzu seçin",
+                        onContinue = { navController.navigate("dietary_question") }
+                    )
+                }
+                composable("dietary_question") {
+                    PreferenceQuestionScreen(
+                        navController = navController,
+                        title = "Beslenme Tercihi",
+                        question = "Özel bir beslenme tercihiniz var mı?",
+                        onYes = { navController.navigate("dietary_selection") },
+                        onNo = { navController.navigate("username_input") },
+                        currentStep = 1,
+                        yesLabel = "Evet",
+                        yesDescription = "Özel bir beslenmem var",
+                        yesIcon = Icons.Default.RestaurantMenu,
+                        yesIconColor = Color(0xFFFFB703),
+                        noLabel = "Hayır",
+                        noDescription = "Standart besleniyorum",
+                        noIcon = Icons.Default.Fastfood,
+                        noIconColor = Color(0xFF2196F3),
+                        visual = { DietaryVisual() }
+                    )
+                }
+                composable("dietary_selection") {
+                    PreferenceSelectionScreen(
+                        navController = navController,
+                        viewModel = preferenceViewModel,
+                        type = 1,
+                        title = "Beslenme alışkanlıklarınızı seçin",
+                        description = "Size en uygun planı oluşturmak için lütfen beslenme tercihlerinizi işaretleyin.",
+                        onContinue = { navController.navigate("username_input") }
+                    )
+                }
+
+                // Registration Steps
+                composable("username_input") { 
+                    UsernameInputScreen(navController) { username -> 
+                        navController.navigate("name_input") 
+                    } 
+                }
+                composable("name_input") { 
+                    NameInputScreen(navController) { first, last -> 
+                        navController.navigate("email_input") 
+                    } 
+                }
+                composable("email_input") { 
+                    EmailInputScreen(navController) { email, password -> 
+                        // In a real app, send email, password, etc. to backend
+                        navController.navigate("home") { popUpTo(0) }
+                    } 
+                }
+
                 composable("login") { LoginScreen(navController) }
                 composable("register") { RegisterScreen(navController) }
                 composable("home") { 
@@ -173,7 +256,11 @@ fun AppNavigation() {
         // Custom Floating Bottom Navigation Bar
         // Hide bottom bar on auth screens and scanner
         // Also check for null currentRoute to prevent flashing on app start
-        val showBottomBar = currentRoute != null && currentRoute !in listOf("onboarding", "login", "register", "scanner")
+        val showBottomBar = currentRoute != null && currentRoute !in listOf(
+            "onboarding", "login", "register", "scanner",
+            "disease_question", "disease_selection", "dietary_question", "dietary_selection",
+            "username_input", "name_input", "email_input"
+        )
         
         val targetHorizontalPadding = if (isBottomBarVisible) 32.dp else 0.dp
         val targetCornerRadius = if (isBottomBarVisible) 50.dp else 0.dp
