@@ -20,11 +20,9 @@ namespace IS.UserIAMService.Mappings
             // UserDietaryPreference
             CreateMap<UserDietaryPreference, UserDietaryPreferenceDto>()
                 .ForMember(dest => dest.DietaryPreferenceId, opt => opt.MapFrom(src => src.DietaryPreferenceId))
-                // Name alanýný alt nesneden çek (DietaryPreference.Name)
+                // Name alanï¿½nï¿½ alt nesneden ï¿½ek (DietaryPreference.Name)
                 .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.DietaryPreference.Name))
-                // Description alanýný alt nesneden çek
-                .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.DietaryPreference.Description))
-                // Type alanýný alt nesneden çek
+                // Type alanï¿½nï¿½ alt nesneden ï¿½ek
                 .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.DietaryPreference.Type));
 
             CreateMap<CreateUserDietaryPreferenceDto, UserDietaryPreference>().ReverseMap();

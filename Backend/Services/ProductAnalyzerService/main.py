@@ -64,7 +64,7 @@ def compare_products_endpoint(request: ComparisonRequest):
     if len(request.products) < 2:
         raise HTTPException(status_code=400, detail="Karşılaştırma için en az 2 ürün gereklidir.")
         
-    analysis_text = gemini_service.compare_products(request.products)
+    analysis_text = gemini_service.compare_products(request.products, request.user_preferences)
     return AnalysisResponse(result=analysis_text)
 
 if __name__ == "__main__":

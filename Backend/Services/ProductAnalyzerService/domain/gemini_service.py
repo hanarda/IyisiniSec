@@ -62,7 +62,7 @@ class GeminiService:
         except Exception as e:
             return f"Analiz sırasında hata oluştu: {str(e)}"
 
-    def compare_products(self, products: List[ProductData]) -> str:
+    def compare_products(self, products: List[ProductData], user_preferences: dict = None) -> str:
         if not hasattr(self, 'model'):
             return "API Key tanımlanmadığı için karşılaştırma yapılamadı."
             
@@ -70,28 +70,26 @@ class GeminiService:
         for i, p in enumerate(products):
             products_info += f"--- ÜRÜN {i+1} ---\n{self._format_product_for_prompt(p)}\n"
 
+        preferences_text = ""
+        if user_preferences:
+            preferences_text = f"kullanici_secimleri: {user_preferences}"
+
         prompt = f"""
-        Sen Zeki bir Alışveriş Asistanısın. Aşağıdaki ürünleri karşılaştır ve hangisinin "DAHA İYİ BİR TERCİH" olduğuna karar ver.
-        
-        "Daha iyi" demek her zaman "en sağlıklı" demek değildir. Şunlara bak:
-        1. **Kalite/Performans:** Hangi ürün kategorisinin hakkını veriyor? (Örn: Çikolata ise kakao oranı, cips ise yağ kalitesi).
-        2. **İçerik Dengesi:** Gereksiz katkı maddesi hangisinde daha az?
-        3. **Alınabilirlik:** Hangisi genel olarak daha mantıklı bir seçim?
-        
-        Cevabın şu formatta olmalı:
-        - **Karşılaştırma Analizi:** (Markaları ve ürün özelliklerini kıyasla. Kısa ve öz.)
-        - **Kazanan:** [Ürün Adı]
-        - **Neden:** (En vurucu sebep. Örn: "Daha temiz içerikli ve kakao oranı yüksek" veya "Benzer içerik ama daha uygun/kaliteli duruyor")
-        
-        ASLA "zevkler ve renkler" deme. Birini şampiyon ilan et.
-        Direkt konuya gir alakasız cümleler kurma.
-        Ayrıca 3 başlık için kısa, net bir dille cevapla.
-        
-        
+        istem Rolü: Sen profesyonel bir beslenme danışmanısın. Kullanıcıya ürün içeriklerini karşılaştıran kısa ve öz bir mobil uygulama özeti sunuyorsun.
+
+        Görev: Verilen JSON verisindeki ürünleri analiz et ve karşılaştır.
+
+        Kesin Kurallar:
+        1. Kısıtlama Filtresi: {preferences_text if preferences_text else "kullanici_secimleri mevcut değil, bu kuralı geç"}
+           kullanici_secimleri içindeki değerler false ise bunlardan metinde asla bahsetme (Örn: "Şeker hastası değilsin" veya "Çölyak değilsin" gibi ifadeler kesinlikle yasaktır).
+        2. Sadece Uyarı: Eğer bir seçim true ise ve ürün bu seçime uygun değilse sadece o zaman kısa bir uyarı ekle. (Örn: vegan: true ise ve ürün süt içeriyorsa "Vegan beslenmeye uygun değildir" yaz).
+        3. Karşılaştırma: İki ürünün şeker, protein ve içerik temizliğini (katkı maddesi azlığı) kıyasla.
+        4. Format: Maksimum 3 kısa madde veya kısa paragraf. Emoji kullan. "Asistan Notu" başlığı altında en mantıklı seçimi öner.
+
         Karşılaştırılacak Ürünler:
         {products_info}
-        
-        Karşılaştırma Sonucu:
+
+        Analiz:
         """
 
         try:
