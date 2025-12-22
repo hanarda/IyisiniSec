@@ -53,5 +53,31 @@ namespace IS.UserIAMService.Services
 
             return true;
         }
+
+        public async Task<UserProfileDto?> GetUserProfileAsync(string userId)
+        {
+            var user = await context.Users
+                .FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (user == null) return null;
+
+            var dietaryPreferences = await context.UserDietaryPreferences
+                .Where(udp => udp.UserId == userId)
+                .Include(udp => udp.DietaryPreference)
+                .Select(udp => new UserDietaryPreferenceDto(
+                    udp.DietaryPreferenceId,
+                    udp.DietaryPreference.Name,
+                    udp.DietaryPreference.Type))
+                .ToListAsync();
+
+            return new UserProfileDto(
+                user.Id,
+                user.Username,
+                user.Email,
+                user.FirstName,
+                user.LastName,
+                user.CreatedAt,
+                dietaryPreferences);
+        }
     }
 }

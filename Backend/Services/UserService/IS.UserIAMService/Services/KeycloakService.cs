@@ -14,17 +14,6 @@ namespace IS.UserIAMService.Services
         IHttpClientFactory httpClientFactory) : IKeycloakService
     {
         private readonly KeyCloakConfiguration _config = options.Value;
-        public string RedirectToGoogle()
-        {
-            var keycloakUrl = $"{_config.HostName}/realms/{_config.Realm}/protocol/openid-connect/auth" +
-                      $"?client_id={_config.ClientId}" +
-                      "&response_type=code" +
-                      "&scope=openid profile email" +
-                      "&redirect_uri=iyisinisec://callback" + // Mobil geri döneceği yer
-                      "&kc_idp_hint=google";
-
-            return keycloakUrl;
-        }
         public async Task<KeycloakTokenResponse> LoginAsync(string username, string password, bool isAdminWeb = false)
         {
             using var httpClient = httpClientFactory.CreateClient();
@@ -74,6 +63,7 @@ namespace IS.UserIAMService.Services
             var tokenResponse = JsonSerializer.Deserialize<KeycloakTokenResponse>(responseContent);
             return tokenResponse ?? throw new Exception("Failed to deserialize token response");
         }
+        
         public async Task<bool> RegisterUserAsync(RegisterDto registerDto)
         {
             var adminToken = await GetAdminAccessTokenAsync();
