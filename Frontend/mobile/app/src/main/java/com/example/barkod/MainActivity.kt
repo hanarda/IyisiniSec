@@ -45,7 +45,11 @@ import com.example.barkod.HomeScreen
 import com.example.barkod.IngredientsCaptureScreen
 import com.example.barkod.IngredientsDisplayScreen
 import com.example.barkod.ProfileScreen
+import com.example.barkod.data.api.UserApi
+import com.example.barkod.data.network.RetrofitClient
+import com.example.barkod.data.repository.UserRepository
 import com.example.barkod.ui.theme.BarkodTheme
+import com.example.barkod.viewmodel.ProfileViewModel
 
 class MainActivity : ComponentActivity() {
     private val deepLinkFlow = kotlinx.coroutines.flow.MutableSharedFlow<android.net.Uri>(replay = 1, extraBufferCapacity = 1)
@@ -146,6 +150,16 @@ fun AppNavigation(deepLinkFlow: kotlinx.coroutines.flow.SharedFlow<android.net.U
         factory = object : androidx.lifecycle.ViewModelProvider.Factory {
             override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
                 return com.example.barkod.viewmodel.ProductViewModel(preferenceManager) as T
+            }
+        }
+    )
+
+    // Profile ViewModel
+    val profileViewModel = androidx.lifecycle.viewmodel.compose.viewModel<com.example.barkod.viewmodel.ProfileViewModel>(
+        factory = object : androidx.lifecycle.ViewModelProvider.Factory {
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                val userRepository = UserRepository(RetrofitClient.userApi)
+                return com.example.barkod.viewmodel.ProfileViewModel(userRepository, preferenceManager) as T
             }
         }
     )
@@ -293,7 +307,7 @@ fun AppNavigation(deepLinkFlow: kotlinx.coroutines.flow.SharedFlow<android.net.U
                 composable("history") { 
                     HistoryScreen(navController = navController, comparisonViewModel = comparisonViewModel, showcaseViewModel = showcaseViewModel) 
                 }
-                composable("profile") { ProfileScreen(navController, preferenceManager) }
+                composable("profile") { ProfileScreen(navController, preferenceManager, profileViewModel) }
                 composable("scanner") { BarcodeScannerScreen(navController = navController) }
                 composable("ingredients_capture/{barcode}") { backStackEntry ->
                     val barcode = backStackEntry.arguments?.getString("barcode") ?: ""

@@ -11,5 +11,7 @@ namespace IS.UserIAMService.Services.Interfaces
         Task<bool> DeleteUserAsync(string userId);
 
         Task<bool> CreateAsync(CreateUserDto dto);
+
+        Task<UserProfileDto?> GetUserProfileAsync(string userId);
     }
 }

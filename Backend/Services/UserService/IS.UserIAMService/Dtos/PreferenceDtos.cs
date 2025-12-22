@@ -12,7 +12,7 @@ namespace IS.UserIAMService.Dtos
     public record UpdateDietaryPreferenceDto(string Name, string? Description, DietaryPreferenceType Type);
 
     // UserDietaryPreference DTOs
-    public record UserDietaryPreferenceDto(string DietaryPreferenceId, string Name, string? Description, DietaryPreferenceType Type);
+    public record UserDietaryPreferenceDto(string DietaryPreferenceId, string Name, DietaryPreferenceType Type);
 
     public record CreateUserDietaryPreferenceDto(string UserId, string DietaryPreferenceId);
 }

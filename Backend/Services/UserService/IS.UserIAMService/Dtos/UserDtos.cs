@@ -60,5 +60,14 @@ namespace IS.UserIAMService.Dtos
         string Email,
         string FirstName,
         string LastName);
+
+    public record UserProfileDto(
+        string Id,
+        string Username,
+        string Email,
+        string FirstName,
+        string LastName,
+        DateTime CreatedAt,
+        List<UserDietaryPreferenceDto> DietaryPreferences);
 }
 

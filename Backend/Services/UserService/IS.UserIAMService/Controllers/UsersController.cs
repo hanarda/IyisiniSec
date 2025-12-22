@@ -6,8 +6,25 @@ namespace IS.UserIAMService.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class UsersController(IKeyCloakUserService userService) : ControllerBase
+    public class UsersController(IKeyCloakUserService userService, IUserService localUserService) : ControllerBase
     {
+
+        [HttpGet("profile/{userId}")]
+        public async Task<IActionResult> GetUserProfile(string userId)
+        {
+            try
+            {
+                var profile = await localUserService.GetUserProfileAsync(userId);
+                if (profile == null)
+                    return NotFound(new { success = false, message = "User profile not found in local database" });
+
+                return Ok(new { success = true, data = profile });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, message = ex.Message });
+            }
+        }
 
         [HttpGet]
         public async Task<IActionResult> GetAllUsers([FromQuery] int page = 1, [FromQuery] int pageSize = 10)

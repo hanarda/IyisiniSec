@@ -6,6 +6,7 @@ import com.example.barkod.data.api.KeycloakApi
 import com.example.barkod.data.api.PreferencesApi
 import com.example.barkod.data.api.ProductApi
 import com.example.barkod.data.api.ProductAnalyzerApi
+import com.example.barkod.data.api.UserApi
 import com.example.barkod.util.Config
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -61,6 +62,10 @@ object RetrofitClient {
 
     val authApi: AuthApi by lazy {
         retrofit.create(AuthApi::class.java)
+    }
+
+    val userApi: UserApi by lazy {
+        retrofit.create(UserApi::class.java)
     }
 
     val keycloakApi: KeycloakApi by lazy {
