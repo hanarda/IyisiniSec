@@ -141,6 +141,15 @@ fun AppNavigation(deepLinkFlow: kotlinx.coroutines.flow.SharedFlow<android.net.U
         }
     )
 
+    // Product ViewModel
+    val productViewModel = androidx.lifecycle.viewmodel.compose.viewModel<com.example.barkod.viewmodel.ProductViewModel>(
+        factory = object : androidx.lifecycle.ViewModelProvider.Factory {
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                return com.example.barkod.viewmodel.ProductViewModel(preferenceManager) as T
+            }
+        }
+    )
+
     // Handle deep link events
     androidx.compose.runtime.LaunchedEffect(deepLinkFlow) {
         deepLinkFlow?.collect { uri ->
@@ -271,11 +280,20 @@ fun AppNavigation(deepLinkFlow: kotlinx.coroutines.flow.SharedFlow<android.net.U
                         showcaseViewModel = showcaseViewModel
                     ) 
                 }
-                composable("favorites") { FavoritesScreen(navController) }
+                composable("favorites") { 
+                    val favoritesViewModel = androidx.lifecycle.viewmodel.compose.viewModel<com.example.barkod.viewmodel.FavoritesViewModel>(
+                        factory = object : androidx.lifecycle.ViewModelProvider.Factory {
+                            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                                return com.example.barkod.viewmodel.FavoritesViewModel(preferenceManager) as T
+                            }
+                        }
+                    )
+                    FavoritesScreen(navController, favoritesViewModel) 
+                }
                 composable("history") { 
                     HistoryScreen(navController = navController, comparisonViewModel = comparisonViewModel, showcaseViewModel = showcaseViewModel) 
                 }
-                composable("profile") { ProfileScreen() }
+                composable("profile") { ProfileScreen(navController, preferenceManager) }
                 composable("scanner") { BarcodeScannerScreen(navController = navController) }
                 composable("ingredients_capture/{barcode}") { backStackEntry ->
                     val barcode = backStackEntry.arguments?.getString("barcode") ?: ""
@@ -287,11 +305,15 @@ fun AppNavigation(deepLinkFlow: kotlinx.coroutines.flow.SharedFlow<android.net.U
                 }
                 composable("product_list/{categoryId}") { backStackEntry ->
                     val categoryId = backStackEntry.arguments?.getString("categoryId") ?: ""
-                    ProductListScreen(navController, categoryId, showcaseViewModel = showcaseViewModel)
+                    ProductListScreen(navController, categoryId, viewModel = productViewModel, showcaseViewModel = showcaseViewModel)
                 }
                 composable("product_detail/{productId}") { backStackEntry ->
                     val productId = backStackEntry.arguments?.getString("productId") ?: ""
-                    ProductScreen(navController, comparisonViewModel, productId, showcaseViewModel = showcaseViewModel)
+                    ProductScreen(navController, comparisonViewModel, productId = productId, showcaseViewModel = showcaseViewModel, productViewModel = productViewModel)
+                }
+                composable("product_detail_barcode/{barcode}") { backStackEntry ->
+                    val barcode = backStackEntry.arguments?.getString("barcode") ?: ""
+                    ProductScreen(navController, comparisonViewModel, barcode = barcode, showcaseViewModel = showcaseViewModel, productViewModel = productViewModel)
                 }
                 composable("comparison_screen") {
                     ComparisonScreen(navController, comparisonViewModel)

@@ -15,14 +15,17 @@ import retrofit2.http.Path
 
 interface PreferencesApi {
     @GET("api/Preferences/favorites/{userId}")
-    suspend fun getUserFavorites(@Path("userId") userId: String): List<FavoriteProductDto>
+    suspend fun getUserFavorites(@Path("userId") userId: String): List<String>
 
     @GET("api/preferences/dietary")
     suspend fun getDietaryPreferences(): List<DietaryPreference>
 
     @POST("api/Preferences/favorites")
-    suspend fun addFavorite(@Body dto: CreateFavoriteProductDto): Response<AddFavoriteResponse>
+    suspend fun addFavorite(@Body dto: CreateFavoriteProductDto): Response<String>
 
-    @DELETE("api/Preferences/favorites/{id}")
-    suspend fun removeFavorite(@Path("id") id: String): Response<RemoveFavoriteResponse>
+    @DELETE("api/Preferences/favorites/{userId}/{productId}")
+    suspend fun removeFavorite(
+        @Path("userId") userId: String,
+        @Path("productId") productId: String
+    ): Response<Unit>
 }

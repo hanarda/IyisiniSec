@@ -9,16 +9,15 @@ namespace IS.UserIAMService.Services
 {
     public class FavoriteProductService(UserPreferencesDbContext context, IMapper mapper) : IFavoriteProductService
     {
-        public async Task<List<FavoriteProductDto>> GetUserFavoritesAsync(string userId)
+        public async Task<List<string>> GetUserFavoritesAsync(string userId)
         {
-            var favorites = await context.FavoriteProducts
+            return await context.FavoriteProducts
                 .Where(f => f.UserId == userId)
+                .Select(f => f.ProductId)
                 .ToListAsync();
-
-            return mapper.Map<List<FavoriteProductDto>>(favorites);
         }
 
-        public async Task<FavoriteProductDto?> AddFavoriteAsync(CreateFavoriteProductDto dto)
+        public async Task<string?> AddFavoriteAsync(CreateFavoriteProductDto dto)
         {
             var exists = await context.FavoriteProducts
                 .AnyAsync(f => f.UserId == dto.UserId && f.ProductId == dto.ProductId);
@@ -33,12 +32,13 @@ namespace IS.UserIAMService.Services
             context.FavoriteProducts.Add(favorite);
             await context.SaveChangesAsync();
 
-            return mapper.Map<FavoriteProductDto>(favorite);
+            return favorite.Id;
         }
 
-        public async Task<bool> RemoveFavoriteAsync(string favoriteId)
+        public async Task<bool> RemoveFavoriteAsync(string userId, string productId)
         {
-            var favorite = await context.FavoriteProducts.FindAsync(favoriteId);
+            var favorite = await context.FavoriteProducts
+                .FirstOrDefaultAsync(f => f.UserId == userId && f.ProductId == productId);
 
             if (favorite == null)
                 return false;

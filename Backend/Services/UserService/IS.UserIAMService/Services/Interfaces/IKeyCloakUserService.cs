@@ -16,7 +16,7 @@ namespace IS.UserIAMService.Services.Interfaces
 
         Task<bool> UpdatePasswordAsync(string userId, UpdatePasswordDto dto);
 
-        Task<bool> DeleteUserAsync(string userId);        
+        Task<bool> DeleteUserAsync(string userId);
         Task<List<KeycloakUserDto>> GetLastRegisteredUsersAsync(int count = 5);
     }
 }

@@ -31,10 +31,10 @@ namespace IS.UserIAMService.Controllers
             return Created(string.Empty, new { success = true, data = result });
         }
 
-        [HttpDelete("favorites/{id}")]
-        public async Task<IActionResult> RemoveFavorite(string id)
+        [HttpDelete("favorites/{userId}/{productId}")]
+        public async Task<IActionResult> RemoveFavorite(string userId, string productId)
         {
-            var result = await favoriteService.RemoveFavoriteAsync(id);
+            var result = await favoriteService.RemoveFavoriteAsync(userId, productId);
             
             if (!result)
                 return NotFound(new { success = false, message = "Favorite not found" });

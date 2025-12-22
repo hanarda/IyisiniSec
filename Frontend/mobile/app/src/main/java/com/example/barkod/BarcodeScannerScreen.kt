@@ -130,15 +130,9 @@ fun BarcodeScannerScreen(navController: NavController) {
 
     LaunchedEffect(scannedCode) {
         scannedCode?.let { code ->
-            val ingredients = ProductDB.get(code)
-            if (ingredients != null) {
-                navController.navigate("ingredients_display/$code") {
-                    popUpTo(navController.graph.startDestinationId) { inclusive = true }
-                }
-            } else {
-                navController.navigate("ingredients_capture/$code") {
-                    popUpTo(navController.graph.startDestinationId) { inclusive = true }
-                }
+            navController.navigate("product_detail_barcode/$code") {
+                // Clear backstack to avoid returning to scanner after finding product
+                // Or leave it depending on desired UX. User said "redirect to productdetail"
             }
             scannedCode = null
         }

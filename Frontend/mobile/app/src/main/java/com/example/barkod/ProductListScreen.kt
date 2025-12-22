@@ -44,7 +44,7 @@ import androidx.compose.runtime.remember
 fun ProductListScreen(
     navController: NavController,
     categoryId: String,
-    viewModel: ProductViewModel = viewModel(),
+    viewModel: ProductViewModel,
     showcaseViewModel: com.example.barkod.ui.showcase.ShowcaseViewModel? = null
 ) {
     val products by viewModel.productList.collectAsState()

@@ -1,8 +1,6 @@
 package com.example.barkod
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -13,7 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -24,15 +21,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import com.example.barkod.viewmodel.ComparisonViewModel
 import com.example.barkod.data.model.Product
 
@@ -40,8 +33,9 @@ import com.example.barkod.data.model.Product
 fun ProductScreen(
     navController: NavController, 
     comparisonViewModel: ComparisonViewModel,
-    productId: String,
-    productViewModel: com.example.barkod.viewmodel.ProductViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
+    productId: String? = null,
+    barcode: String? = null,
+    productViewModel: com.example.barkod.viewmodel.ProductViewModel,
     showcaseViewModel: com.example.barkod.ui.showcase.ShowcaseViewModel? = null
 ) {
     val scrollState = rememberScrollState()
@@ -51,8 +45,12 @@ fun ProductScreen(
     val isLoading by productViewModel.isLoading.collectAsState()
     val error by productViewModel.error.collectAsState()
 
-    LaunchedEffect(productId) {
-        productViewModel.getProductDetails(productId)
+    LaunchedEffect(productId, barcode) {
+        if (barcode != null) {
+            productViewModel.getProductByBarcode(barcode)
+        } else if (productId != null) {
+            productViewModel.getProductDetails(productId)
+        }
     }
 
     val toastMessage by productViewModel.toastMessage.collectAsState()

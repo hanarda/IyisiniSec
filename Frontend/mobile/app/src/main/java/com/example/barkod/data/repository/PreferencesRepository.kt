@@ -11,16 +11,16 @@ import retrofit2.Response
 class PreferencesRepository {
     private val api: PreferencesApi = RetrofitClient.preferencesApi
 
-    suspend fun getUserFavorites(userId: String): List<FavoriteProductDto> {
+    suspend fun getUserFavorites(userId: String): List<String> {
         return api.getUserFavorites(userId)
     }
 
-    suspend fun addFavorite(userId: String, productId: String): Response<AddFavoriteResponse> {
+    suspend fun addFavorite(userId: String, productId: String?): Response<String> {
         val dto = CreateFavoriteProductDto(userId, productId)
         return api.addFavorite(dto)
     }
 
-    suspend fun removeFavorite(id: String): Response<RemoveFavoriteResponse> {
-        return api.removeFavorite(id)
+    suspend fun removeFavorite(userId: String, productId: String): Response<Unit> {
+        return api.removeFavorite(userId, productId)
     }
 }

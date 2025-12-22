@@ -4,7 +4,7 @@ import com.google.gson.annotations.SerializedName
 
 data class CreateFavoriteProductDto(
     @SerializedName("userId") val userId: String,
-    @SerializedName("productId") val productId: String
+    @SerializedName("productId") val productId: String?
 )
 
 data class FavoriteProductDto(
@@ -22,4 +22,12 @@ data class RemoveFavoriteResponse(
 data class AddFavoriteResponse(
     @SerializedName("success") val success: Boolean,
     @SerializedName("data") val data: FavoriteProductDto
+)
+
+data class FavoriteProductDetail(
+    @SerializedName("id") val id: String,
+    @SerializedName("productName") val productName: String,
+    @SerializedName("categoryName") val categoryName: String,
+    @SerializedName("brandName") val brandName: String,
+    @SerializedName("primaryImageUrl") val primaryImageUrl: String?
 )

@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-class ProductViewModel : ViewModel() {
+class ProductViewModel(private val preferenceManager: com.example.barkod.data.PreferenceManager) : ViewModel() {
     private val repository = ProductRepository()
 
     private val _productList = MutableStateFlow<List<ProductSummary>>(emptyList())
@@ -53,6 +53,21 @@ class ProductViewModel : ViewModel() {
             }
         }
     }
+
+    fun getProductByBarcode(barcode: String) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _error.value = null
+            try {
+                val result = repository.getProductByBarcode(barcode)
+                _productDetail.value = result
+            } catch (e: Exception) {
+                _error.value = "Uygulama hatası: ${e.message}"
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
     private val preferencesRepository = com.example.barkod.data.repository.PreferencesRepository()
 
     private val _toastMessage = MutableStateFlow<String?>(null)
@@ -62,11 +77,14 @@ class ProductViewModel : ViewModel() {
         _toastMessage.value = null
     }
 
-    fun addFavorite(productId: String) {
+    fun addFavorite(productId: String?) {
         viewModelScope.launch {
             try {
-                // Use hardcoded user ID for now
-                val userId = com.example.barkod.data.SessionManager.USER_ID
+                val userId = preferenceManager.getUserId()
+                if (userId == null) {
+                    _toastMessage.value = "Favorilere eklemek için giriş yapmalısınız"
+                    return@launch
+                }
                 val response = preferencesRepository.addFavorite(userId, productId)
                 
                 if (response.isSuccessful) {

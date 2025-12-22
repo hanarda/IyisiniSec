@@ -25,4 +25,12 @@ class PreferenceManager(context: Context) {
     fun getCodeVerifier(): String? {
         return prefs.getString("pkce_code_verifier", null)
     }
+
+    fun saveUserId(userId: String) {
+        prefs.edit().putString("auth_user_id", userId).apply()
+    }
+
+    fun getUserId(): String? {
+        return prefs.getString("auth_user_id", null)
+    }
 }

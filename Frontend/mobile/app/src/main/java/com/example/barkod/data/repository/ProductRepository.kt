@@ -14,4 +14,12 @@ class ProductRepository {
     suspend fun getProductDetails(id: String): ProductDetail {
         return api.getProductDetails(id)
     }
+
+    suspend fun getProductByBarcode(barcode: String): ProductDetail {
+        return api.getProductDetailsByBarcode(barcode)
+    }
+
+    suspend fun getFavoriteProducts(productIds: List<String>): List<com.example.barkod.data.model.FavoriteProductDetail> {
+        return api.getFavoriteProducts(productIds)
+    }
 }

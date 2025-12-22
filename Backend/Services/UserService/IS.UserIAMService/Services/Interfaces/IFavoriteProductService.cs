@@ -4,8 +4,8 @@ namespace IS.UserIAMService.Services.Interfaces
 {
     public interface IFavoriteProductService
     {
-        Task<List<FavoriteProductDto>> GetUserFavoritesAsync(string userId);
-        Task<FavoriteProductDto?> AddFavoriteAsync(CreateFavoriteProductDto dto);
-        Task<bool> RemoveFavoriteAsync(string favoriteId);
+        Task<List<string>> GetUserFavoritesAsync(string userId);
+        Task<string?> AddFavoriteAsync(CreateFavoriteProductDto dto);
+        Task<bool> RemoveFavoriteAsync(string userId, string productId);
     }
 }

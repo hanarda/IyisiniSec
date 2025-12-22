@@ -64,6 +64,13 @@ class AuthViewModel(private val preferenceManager: PreferenceManager) : ViewMode
                 
                 if (response.isSuccessful && response.body()?.success == true) {
                     android.util.Log.d("AuthViewModel", "Sync successful")
+                    
+                    // Save userId from token
+                    val userId = com.example.barkod.util.JWTUtils.getUserIdFromToken(accessToken)
+                    if (userId != null) {
+                        preferenceManager.saveUserId(userId)
+                    }
+                    
                     _syncResult.value = true
                 } else {
                     android.util.Log.e("AuthViewModel", "Sync failed: ${response.code()} ${response.message()}")

@@ -11,4 +11,10 @@ interface ProductApi {
 
     @GET("products/{id}/details")
     suspend fun getProductDetails(@Path("id") id: String): ProductDetail
+
+    @GET("products/barcode/{barcode}")
+    suspend fun getProductDetailsByBarcode(@Path("barcode") barcode: String): ProductDetail
+
+    @retrofit2.http.POST("products/favorites")
+    suspend fun getFavoriteProducts(@retrofit2.http.Body productIds: List<String>): List<com.example.barkod.data.model.FavoriteProductDetail>
 }

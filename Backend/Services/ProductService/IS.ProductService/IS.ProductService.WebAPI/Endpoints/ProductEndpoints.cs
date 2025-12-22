@@ -145,6 +145,12 @@ namespace IS.ProductService.WebAPI.Endpoints
                 return Results.Ok(list);
             });
 
+            productGroup.MapPost("/favorites", async ([FromBody] List<string> productIds, IMediator mediator) =>
+            {
+                var result = await mediator.Send(new GetUserFavoriteProductsQuery(productIds));
+                return Results.Ok(result);
+            });
+
             productGroup.MapPut("/{id}/approve", async (string id, IMediator mediator) =>
             {
                 await mediator.Send(new ApproveProductCommand(id));
