@@ -226,7 +226,7 @@ fun HistoryItemCard(
             }
             
              Spacer(modifier = Modifier.height(8.dp))
-             
+
              Text(
                  text = item.products.joinToString(", ") { it.name },
                  fontSize = 14.sp,
@@ -235,6 +235,18 @@ fun HistoryItemCard(
                  maxLines = 2,
                  overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
              )
+             
+             if (!item.analysisResult.isNullOrEmpty()) {
+                 Spacer(modifier = Modifier.height(8.dp))
+                 Text(
+                     text = "AI Analizi: ${item.analysisResult}",
+                     fontSize = 12.sp,
+                     color = Color(0xFF4CAF50), // Greenish for AI/Health
+                     lineHeight = 16.sp,
+                     maxLines = 4,
+                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                 )
+             }
         }
     }
 }

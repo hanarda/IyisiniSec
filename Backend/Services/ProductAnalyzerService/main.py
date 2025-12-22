@@ -1,77 +1,73 @@
+from fastapi import FastAPI, Depends, HTTPException
+from sqlalchemy.orm import Session
 from db.database import Base, engine, get_db
 from db.repository import ProductRepository
 from domain.analyzer import SmartProductAnalyzer
 from rules_seed import seed_rules
-from db.tables import Rule, Category
+from db.tables import Rule, Category, ProductAnalysis
+from domain.pydantic_models import ProductAnalysisRequest, ComparisonRequest, AnalysisResponse
+from domain.gemini_service import GeminiService
+import datetime
 
-# Veritabanını oluşturma (Tüm tabloları yaratır)
-# Not: reset_db.py ile tabloları silip yeniden oluşturmak gerekebilir çünkü şema değişti.
+# Veritabanını oluşturma
 Base.metadata.create_all(bind=engine)
 
-def create_mock_products_and_analyze(repo: ProductRepository, analyzer: SmartProductAnalyzer):
-    """Örnek ürün verileriyle (dict) analizi test eder."""
-    
-    # Kategori ID'lerini bulalım
-    cheese_cat = repo.get_or_create_category("Peynir")
-    
-    # ----------------------------------------------------
-    # Ürün 1: Koruyuculu ve Yüksek Yağlı Peynir
-    # ----------------------------------------------------
-    prod1_data = {
-        "name": "Kötü Peynir",
-        "ingredients_text": "Pastörize inek sütü, tuz, potasyum sorbat, peynir mayası",
-        "nutriments": {
-            "fat": 25.5,
-            "sugars": 1.0
-        }
-    }
-    
-    print("\n--- TEST: ÜRÜN 1 (KORUYUCU + YÜKSEK YAĞ) ---")
-    results1 = analyzer.analyze(prod1_data, category_id=cheese_cat.id)
-    for res in results1:
-        print(f"[{res['severity']}] {res['rule_name']}: {res['message']}")
+app = FastAPI()
+gemini_service = GeminiService()
 
-    # ----------------------------------------------------
-    # Ürün 2: Palm Yağlı Bisküvi (Genel Kural Testi)
-    # ----------------------------------------------------
-    # Kategori ID vermiyoruz veya farklı bir kategori veriyoruz
-    prod2_data = {
-        "name": "Palm Bisküvi",
-        "ingredients_text": "Buğday unu, palm yağı, şeker, glikoz şurubu",
-        "nutriments": {
-            "fat": 15.0
-        }
-    }
-    
-    print("\n--- TEST: ÜRÜN 2 (PALM YAĞI - GENEL KURAL) ---")
-    # Kategori ID None gönderilirse sadece genel kurallar çalışır mı?
-    # Repository mantığına göre: (Rule.category_id == None) her zaman gelir.
-    # Eğer kategori ID verirsek O kategori + Genel gelir.
-    # Burada kategori vermiyoruz, sadece genel kuralları bekliyoruz.
-    results2 = analyzer.analyze(prod2_data, category_id=None)
-    for res in results2:
-        print(f"[{res['severity']}] {res['rule_name']}: {res['message']}")
+@app.on_event("startup")
+def startup_event():
+    # Uygulama başlarken seed işlemini yapabiliriz (Opsiyonel, her seferinde yapmamak daha iyi olabilir)
+    # Ancak burada demo amaçlı bırakıyorum veya ayrı bir script ile çalıştırılabilir.
+    pass
 
+@app.post("/api/analyze/product", response_model=AnalysisResponse)
+def analyze_single_product(request: ProductAnalysisRequest, db: Session = Depends(get_db)):
+    """
+    Tek bir ürünün analizini yapar.
+    Önce veritabanında cache var mı bakar, yoksa Gemini'ye sorar ve kaydeder.
+    """
+    product_id = request.product.id
+    
+    # 1. Cache Kontrolü
+    cached_analysis = db.query(ProductAnalysis).filter(ProductAnalysis.product_id == product_id).first()
+    if cached_analysis:
+        # Eğer cache'deki veri hata mesajı ise, sil ve yeniden dene
+        if "Analiz sırasında hata oluştu" in cached_analysis.analysis_text:
+            db.delete(cached_analysis)
+            db.commit()
+        else:
+            return AnalysisResponse(result=cached_analysis.analysis_text)
+    
+    # 2. Gemini ile Analiz
+    analysis_text = gemini_service.analyze_product(request.product)
+    
+    # 3. Sonucu Kaydet (Sadece hata yoksa)
+    if "Analiz sırasında hata oluştu" not in analysis_text:
+        new_analysis = ProductAnalysis(
+            product_id=product_id,
+            analysis_text=analysis_text,
+            created_at=str(datetime.datetime.now())
+        )
+        db.add(new_analysis)
+        db.commit()
+    
+    return AnalysisResponse(result=analysis_text)
+
+@app.post("/api/analyze/compare", response_model=AnalysisResponse)
+def compare_products_endpoint(request: ComparisonRequest):
+    """
+    Gönderilen ürünleri karşılaştırır.
+    Karşılaştırma dinamik olduğu için (farklı kombinasyonlar) cachelenmez (şimdilik).
+    İstenirse kombinasyon hash'i ile cachelenebilir ama şimdilik her seferinde soralım.
+    """
+    if len(request.products) < 2:
+        raise HTTPException(status_code=400, detail="Karşılaştırma için en az 2 ürün gereklidir.")
+        
+    analysis_text = gemini_service.compare_products(request.products)
+    return AnalysisResponse(result=analysis_text)
 
 if __name__ == "__main__":
-    print("Veritabanına bağlanılıyor...")
-    
-    # Tabloları sıfırdan oluşturmak için drop_all yapalım (Development only)
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    print("Tablolar yeniden oluşturuldu.")
-
-    db_generator = get_db()
-    db = next(db_generator)
-
-    repo = ProductRepository(db)
-    
-    # 1. JSON'dan Kuralları Yükle
-    seed_rules(repo)
-    
-    analyzer = SmartProductAnalyzer(repo)
-
-    # 2. Test
-    create_mock_products_and_analyze(repo, analyzer) 
-    
-    db_generator.close()
+    import uvicorn
+    # Doğrudan çalıştırıldığında dev server
+    uvicorn.run(app, host="0.0.0.0", port=8002)

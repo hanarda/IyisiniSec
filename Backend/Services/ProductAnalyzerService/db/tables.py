@@ -34,3 +34,14 @@ class Rule(Base):
 
     # Relationships
     category = relationship("Category")
+
+class ProductAnalysis(Base):
+    """
+    Gemini'den gelen analiz sonuçlarını önbelleğe almak için kullanılır.
+    Aynı ürün tekrar görüntülendiğinde tekrar API çağrısı yapmamak için.
+    """
+    __tablename__ = "product_analyses"
+
+    product_id = Column(String(100), primary_key=True, index=True) # MongoDB/Postgres'den gelen product ID string olabilir
+    analysis_text = Column(Text, nullable=False)
+    created_at = Column(String(50), nullable=True) # Basit timestamp string olarak tutabiliriz veya datetime

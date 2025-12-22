@@ -333,6 +333,45 @@ fun ProductScreen(
                     )
                 }
             }
+
+            Spacer(modifier = Modifier.height(24.dp))
+            
+            val analysisResult by productViewModel.analysisResult.collectAsState()
+            
+            if (!analysisResult.isNullOrEmpty()) {
+                Card(
+                     colors = CardDefaults.cardColors(containerColor = Color(0xFFE3F2FD)), // Light Blue
+                     shape = RoundedCornerShape(24.dp),
+                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                     modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(24.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Default.CheckCircle, // Or a brain/AI icon if available
+                                contentDescription = "AI Analysis",
+                                tint = Color(0xFF1976D2)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                             Text(
+                                text = "Genel Sağlık Analizi (AI)",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF0D47A1)
+                            )
+                        }
+                       
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = analysisResult ?: "",
+                            fontSize = 14.sp,
+                            color = Color(0xFF0D47A1),
+                            lineHeight = 20.sp
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(24.dp))
+            }
         }
         
         // Comparison Overlay
@@ -348,7 +387,7 @@ fun ProductScreen(
                 viewModel = comparisonViewModel,
                 currentCategoryId = currentProduct.categoryId,
                 onCompareClicked = { 
-                    comparisonViewModel.saveCurrentComparison()
+                    comparisonViewModel.analyzeAndCompare()
                     comparisonViewModel.hideOverlay()
                     navController.navigate("comparison_screen") 
                 },

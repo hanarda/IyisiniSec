@@ -22,4 +22,14 @@ class ProductRepository {
     suspend fun getFavoriteProducts(productIds: List<String>): List<com.example.barkod.data.model.FavoriteProductDetail> {
         return api.getFavoriteProducts(productIds)
     }
+
+    private val analyzerApi = RetrofitClient.productAnalyzerApi
+
+    suspend fun analyzeProduct(product: com.example.barkod.data.model.Product): com.example.barkod.data.api.AnalysisResponse {
+        return analyzerApi.analyzeProduct(com.example.barkod.data.api.ProductAnalysisRequest(product))
+    }
+
+    suspend fun compareProducts(products: List<com.example.barkod.data.model.Product>): com.example.barkod.data.api.AnalysisResponse {
+        return analyzerApi.compareProducts(com.example.barkod.data.api.ComparisonRequest(products))
+    }
 }

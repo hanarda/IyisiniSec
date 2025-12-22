@@ -89,6 +89,33 @@ fun ComparisonScreen(navController: NavController, viewModel: ComparisonViewMode
                          }
                      }
                 }
+
+                val analysisResult by viewModel.currentAnalysisResult.collectAsState()
+                if (!analysisResult.isNullOrEmpty()) {
+                    Spacer(modifier = Modifier.height(24.dp))
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9)),
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(
+                                text = "Yapay Zeka Karşılaştırması",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF2E7D32)
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = analysisResult ?: "",
+                                fontSize = 14.sp,
+                                lineHeight = 20.sp,
+                                color = Color(0xFF1B5E20)
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(120.dp))
             }
         }
     }

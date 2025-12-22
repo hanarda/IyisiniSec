@@ -5,12 +5,14 @@ import com.example.barkod.data.api.CategoryApi
 import com.example.barkod.data.api.KeycloakApi
 import com.example.barkod.data.api.PreferencesApi
 import com.example.barkod.data.api.ProductApi
+import com.example.barkod.data.api.ProductAnalyzerApi
 import com.example.barkod.util.Config
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.converter.scalars.ScalarsConverterFactory
+import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
     private const val BASE_URL = Config.API_GATEWAY_URL
@@ -19,8 +21,12 @@ object RetrofitClient {
         level = HttpLoggingInterceptor.Level.BODY
     }
 
+
     private val okHttpClient = OkHttpClient.Builder()
         .addInterceptor(loggingInterceptor)
+        .connectTimeout(60, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .writeTimeout(60, TimeUnit.SECONDS)
         .build()
 
     private val retrofit: Retrofit by lazy {
@@ -59,5 +65,9 @@ object RetrofitClient {
 
     val keycloakApi: KeycloakApi by lazy {
         keycloakRetrofit.create(KeycloakApi::class.java)
+    }
+
+    val productAnalyzerApi: ProductAnalyzerApi by lazy {
+        retrofit.create(ProductAnalyzerApi::class.java)
     }
 }

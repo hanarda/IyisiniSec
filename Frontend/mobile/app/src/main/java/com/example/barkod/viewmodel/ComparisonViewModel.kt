@@ -108,10 +108,42 @@ class ComparisonViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun saveCurrentComparison() {
-        if (_selectedProducts.value.isNotEmpty()) {
-            val historyItem = ComparisonHistoryItem(products = _selectedProducts.value)
-            historyRepository.saveHistoryItem(historyItem)
+    private val _currentAnalysisResult = MutableStateFlow<String?>(null)
+    val currentAnalysisResult: StateFlow<String?> = _currentAnalysisResult.asStateFlow()
+
+    fun analyzeAndCompare() {
+        if (_selectedProducts.value.size < 2) return
+
+        viewModelScope.launch {
+            _isLoading.value = true
+            _currentAnalysisResult.value = null // Reset previous result
+            try {
+                // Gemini API call
+                val response = repository.compareProducts(_selectedProducts.value)
+                val resultText = response.result
+                
+                _currentAnalysisResult.value = resultText
+
+                // Save to History with result
+                if (_selectedProducts.value.isNotEmpty()) {
+                    val historyItem = ComparisonHistoryItem(
+                        products = _selectedProducts.value, 
+                        analysisResult = resultText
+                    )
+                    historyRepository.saveHistoryItem(historyItem)
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                _currentAnalysisResult.value = "Analiz yapılamadı: ${e.message}"
+                
+                // Save without result or handle error? For now save without result
+                 if (_selectedProducts.value.isNotEmpty()) {
+                    val historyItem = ComparisonHistoryItem(products = _selectedProducts.value, analysisResult = "Analiz yapılamadı: ${e.message}")
+                    historyRepository.saveHistoryItem(historyItem)
+                }
+            } finally {
+                _isLoading.value = false
+            }
         }
     }
 

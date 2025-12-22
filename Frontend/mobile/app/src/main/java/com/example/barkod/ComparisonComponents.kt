@@ -218,7 +218,7 @@ fun ProductSelectionDialog(
                     }
                 } else if (suggestedProducts.isEmpty()) {
                      Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                         Text("No products found to add.", color = Color.Gray)
+                         Text("Bu kategoride karşılaştırılacak başka ürün bulunamadı.", color = Color.Gray, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 } else {
                     LazyColumn {

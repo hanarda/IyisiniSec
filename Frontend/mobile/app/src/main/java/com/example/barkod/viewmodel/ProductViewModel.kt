@@ -39,13 +39,19 @@ class ProductViewModel(private val preferenceManager: com.example.barkod.data.Pr
         }
     }
 
+    private val _analysisResult = MutableStateFlow<String?>(null)
+    val analysisResult: StateFlow<String?> = _analysisResult
+
     fun getProductDetails(id: String) {
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
+            _analysisResult.value = null
             try {
                 val result = repository.getProductDetails(id)
                 _productDetail.value = result
+                // Otomatik analiz başlat
+                analyzeProduct(result)
             } catch (e: Exception) {
                 _error.value = "Failed to load product details: ${e.message}"
             } finally {
@@ -58,15 +64,46 @@ class ProductViewModel(private val preferenceManager: com.example.barkod.data.Pr
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
+            _analysisResult.value = null
             try {
                 val result = repository.getProductByBarcode(barcode)
                 _productDetail.value = result
+                // Otomatik analiz başlat
+                analyzeProduct(result)
             } catch (e: Exception) {
                 _error.value = "Uygulama hatası: ${e.message}"
             } finally {
                 _isLoading.value = false
             }
         }
+    }
+
+    private fun analyzeProduct(detail: ProductDetail) {
+         viewModelScope.launch {
+            try {
+                val product = com.example.barkod.data.model.Product(
+                     id = detail.id,
+                     name = detail.productName,
+                     description = detail.brandName ?: "",
+                     category = detail.categoryName ?: "",
+                     categoryId = detail.categoryId ?: "",
+                     nutritionFacts = detail.nutritionFacts?.let { 
+                          mapOf(
+                             "Calories" to (it.calories?.toString() ?: "0"),
+                             "Fat" to (it.fat?.toString() ?: "0"),
+                             "Protein" to (it.protein?.toString() ?: "0"),
+                             "Sugar" to (it.sugars?.toString() ?: "0")
+                          )
+                     } ?: emptyMap(),
+                     ingredients = detail.ingredients?.joinToString { it.name } ?: ""
+                )
+                val response = repository.analyzeProduct(product)
+                _analysisResult.value = response.result
+            } catch (e: Exception) {
+                // Analiz hatası kullanıcıya gösterilmese de olur veya loglanabilir
+                e.printStackTrace()
+            }
+         }
     }
     private val preferencesRepository = com.example.barkod.data.repository.PreferencesRepository()
 
