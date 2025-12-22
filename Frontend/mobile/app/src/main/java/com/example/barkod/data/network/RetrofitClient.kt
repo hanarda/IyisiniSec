@@ -2,6 +2,7 @@ package com.example.barkod.data.network
 
 import com.example.barkod.data.api.AuthApi
 import com.example.barkod.data.api.CategoryApi
+import com.example.barkod.data.api.KeycloakApi
 import com.example.barkod.data.api.PreferencesApi
 import com.example.barkod.data.api.ProductApi
 import com.example.barkod.util.Config
@@ -29,6 +30,14 @@ object RetrofitClient {
             .build()
     }
 
+    private val keycloakRetrofit: Retrofit by lazy {
+        Retrofit.Builder()
+            .baseUrl(Config.KEYCLOAK_HOST + "/") // Ensure trailing slash
+            .client(okHttpClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+    }
+
     val categoryApi: CategoryApi by lazy {
         retrofit.create(CategoryApi::class.java)
     }
@@ -43,5 +52,9 @@ object RetrofitClient {
 
     val authApi: AuthApi by lazy {
         retrofit.create(AuthApi::class.java)
+    }
+
+    val keycloakApi: KeycloakApi by lazy {
+        keycloakRetrofit.create(KeycloakApi::class.java)
     }
 }

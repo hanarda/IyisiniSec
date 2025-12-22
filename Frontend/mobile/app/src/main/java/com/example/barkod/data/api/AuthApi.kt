@@ -2,6 +2,7 @@ package com.example.barkod.data.api
 
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.Header
 import retrofit2.http.POST
 
 data class SyncUserDto(
@@ -15,5 +16,8 @@ data class SyncResponse(
 
 interface AuthApi {
     @POST("api/auth/SyncGoogleUser")
-    suspend fun syncGoogleUser(@Body dto: SyncUserDto): Response<SyncResponse>
+    suspend fun syncGoogleUser(
+        @Header("Authorization") token: String,
+        @Body dto: SyncUserDto
+    ): Response<SyncResponse>
 }

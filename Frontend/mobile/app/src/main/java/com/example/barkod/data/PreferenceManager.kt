@@ -17,4 +17,12 @@ class PreferenceManager(context: Context) {
     fun clearPreferences() {
         prefs.edit().remove("selected_dietary_ids").apply()
     }
+
+    fun saveCodeVerifier(verifier: String) {
+        prefs.edit().putString("pkce_code_verifier", verifier).apply()
+    }
+
+    fun getCodeVerifier(): String? {
+        return prefs.getString("pkce_code_verifier", null)
+    }
 }

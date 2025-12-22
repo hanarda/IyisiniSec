@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,7 +48,7 @@ import com.example.barkod.ProfileScreen
 import com.example.barkod.ui.theme.BarkodTheme
 
 class MainActivity : ComponentActivity() {
-    private val deepLinkFlow = kotlinx.coroutines.flow.MutableSharedFlow<android.net.Uri>(extraBufferCapacity = 1)
+    private val deepLinkFlow = kotlinx.coroutines.flow.MutableSharedFlow<android.net.Uri>(replay = 1, extraBufferCapacity = 1)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -143,8 +144,21 @@ fun AppNavigation(deepLinkFlow: kotlinx.coroutines.flow.SharedFlow<android.net.U
     // Handle deep link events
     androidx.compose.runtime.LaunchedEffect(deepLinkFlow) {
         deepLinkFlow?.collect { uri ->
-            // In a real flow, we'd extract 'code' from uri and pass it to syncGoogleUser
-            authViewModel.syncGoogleUser()
+            val code = uri.getQueryParameter("code")
+            if (code != null) {
+                authViewModel.syncGoogleUser(code)
+            }
+        }
+    }
+
+    // Global Sync Observer
+    val globalSyncResult by authViewModel.syncResult.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(globalSyncResult) {
+        if (globalSyncResult == true) {
+            navController.navigate("home") { 
+                popUpTo(0) { inclusive = true } 
+            }
+            authViewModel.resetSyncResult()
         }
     }
 

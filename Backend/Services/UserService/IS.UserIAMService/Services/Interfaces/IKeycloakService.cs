@@ -10,6 +10,5 @@ namespace IS.UserIAMService.Services.Interfaces
         Task<KeycloakTokenResponse> RefreshTokenAsync(string refreshToken);
         Task<bool> LogoutAsync(string refreshToken);
         Task<bool> ForceLogoutUserAsync(string userId);
-        String RedirectToGoogle();
     }
 }

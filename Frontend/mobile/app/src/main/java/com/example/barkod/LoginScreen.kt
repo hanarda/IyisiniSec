@@ -149,7 +149,8 @@ fun LoginScreen(navController: NavController, authViewModel: AuthViewModel) {
 
         OutlinedButton(
             onClick = {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(Config.getKeycloakAuthUrl()))
+                val authUrl = authViewModel.getAuthUrlWithPkce()
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(authUrl))
                 context.startActivity(intent)
             },
             enabled = !isSyncing,
@@ -169,6 +170,21 @@ fun LoginScreen(navController: NavController, authViewModel: AuthViewModel) {
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(if (isSyncing) "Senkronize ediliyor..." else "Google ile devam et", fontWeight = FontWeight.Medium, fontSize = 16.sp)
+            }
+        }
+
+        if (syncResult == false && !isSyncing) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Senkronizasyon başarısız oldu.", color = Color.Red, fontSize = 14.sp)
+                Spacer(modifier = Modifier.width(8.dp))
+                TextButton(onClick = { authViewModel.retrySync() }) {
+                    Text("Tekrar Dene", color = VibrantGreen, fontWeight = FontWeight.Bold)
+                }
             }
         }
 

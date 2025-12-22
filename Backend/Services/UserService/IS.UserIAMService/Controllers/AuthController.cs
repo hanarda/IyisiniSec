@@ -10,14 +10,6 @@ namespace IS.UserIAMService.Controllers
     [ApiController]
     public class AuthController(IKeycloakService keycloakService, IHybridAuthService hybridAuthService, IUserService userService) : ControllerBase
     {
-
-        public IActionResult RedirectToGoogle()
-        {
-            var keycloakUrl = keycloakService.RedirectToGoogle();
-
-            return Redirect(keycloakUrl); 
-        }
-
         [HttpPost]
         [Authorize]
         public async Task<IActionResult> SyncGoogleUser([FromBody] SyncUserDto? syncDto)
