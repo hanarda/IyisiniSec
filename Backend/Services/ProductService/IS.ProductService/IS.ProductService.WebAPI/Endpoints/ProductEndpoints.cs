@@ -133,7 +133,7 @@ namespace IS.ProductService.WebAPI.Endpoints
                 return Results.Ok();
             }).DisableAntiforgery();
 
-            productGroup.MapPost("/add-barcode", async ([FromForm] CreateProductVariantCommand command, IMediator mediator) =>
+            productGroup.MapPost("/add-barcode", async ([FromBody] CreateProductVariantCommand command, IMediator mediator) =>
             {
                 await mediator.Send(command);
                 return Results.Ok();
@@ -155,6 +155,12 @@ namespace IS.ProductService.WebAPI.Endpoints
             {
                 await mediator.Send(new ApproveProductCommand(id));
                 return Results.Ok();
+            });
+
+            productGroup.MapDelete("/{id}", async (string id, IMediator mediator) =>
+            {
+                await mediator.Send(new DeleteProductCommand(id));
+                return Results.NoContent();
             });
 
         }

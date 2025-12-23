@@ -19,7 +19,7 @@ chrome_options.add_argument("--start-maximized")
 driver = webdriver.Chrome(options=chrome_options)
 wait = WebDriverWait(driver, 12)
 
-TARGET_URL = "https://www.migros.com.tr/tereyagi-c-413?sayfa=1&markalar=349,731,730,170,737,434,425&sirala=onerilenler"
+TARGET_URL = "https://www.migros.com.tr/cikolatali-gofret-c-27db?markalar=447,518,329,434,591,5584,1792,5637,1795,458,598&sirala=onerilenler"
 
 # ---------- YARDIMCI FONKSİYONLAR ----------
 def safe_find(el, by, selector, timeout=6):
@@ -72,6 +72,25 @@ def parse_ingredients(text):
                 "SubIngredients": []
             })
     return ingredients
+
+def extract_weight_and_clean_name(name):
+    if not name:
+        return name, ""
+    
+    # Common weight patterns: 400g, 400 gr, 1L, 1 L, 500ml, 500 ml, 2x400gr, etc.
+    # We want to match numbers followed by units at the end of the string or separated by space
+    # Unicode-aware for 'İ' and other Turkish chars might be needed, but \w or specific chars are safer
+    weight_pattern = r'((?:\d+\s*[xX]\s*)?\d+(?:[.,]\d+)?\s*(?:gr|g|kg|ml|cl|lt|l))\b'
+    
+    match = re.search(weight_pattern, name, re.IGNORECASE)
+    if match:
+        weight = match.group(1).strip()
+        # Remove weight from name and clean up trailing spaces/dashes
+        cleaned_name = re.sub(weight_pattern, '', name, flags=re.IGNORECASE).strip()
+        cleaned_name = re.sub(r'[-\s]+$', '', cleaned_name).strip()
+        return cleaned_name, weight
+    
+    return name, ""
 
 def map_nutrition(raw_dict):
     # Default DTO structure
@@ -200,6 +219,7 @@ def scrape_product_details(product_url):
     nutrition_json = "null"
     
     # 1. Barcode (JSON-LD veya Script içinden deneme)
+    raw_barcode = None
     try:
         scripts = driver.find_elements(By.XPATH, "//script[@type='application/ld+json']")
         for script in scripts:
@@ -210,14 +230,14 @@ def scrape_product_details(product_url):
                 if isinstance(data, list):
                     for item in data:
                         if item.get("@type") == "Product":
-                            barcode = item.get("gtin13") or item.get("gtin") or item.get("sku")
+                            raw_barcode = item.get("gtin13") or item.get("gtin") or item.get("sku")
                             break
                 elif isinstance(data, dict):
                     if data.get("@type") == "Product":
-                        barcode = data.get("gtin13") or data.get("gtin") or data.get("sku")
+                        raw_barcode = data.get("gtin13") or data.get("gtin") or data.get("sku")
                 
-                if barcode:
-                    barcode = str(barcode).strip()
+                if raw_barcode:
+                    raw_barcode = str(raw_barcode).strip()
                     break
             except:
                 pass
@@ -225,13 +245,15 @@ def scrape_product_details(product_url):
         pass
 
     # 2. Product Name & Price
+    extracted_weight = ""
     try:
         name_price = safe_find(driver, By.CSS_SELECTOR, "div.product-details div.name-price-wrapper", timeout=5)
         if name_price:
             # Name
             try:
                 h3 = name_price.find_element(By.CSS_SELECTOR, "h3")
-                product_name = h3.text.strip()
+                raw_name = h3.text.strip()
+                product_name, extracted_weight = extract_weight_and_clean_name(raw_name)
             except: pass
             
             # Price
@@ -243,6 +265,15 @@ def scrape_product_details(product_url):
                 price = float(clean_price)
             except: pass
     except: pass
+
+    # Format Barcode as List of Objects
+    barcode_list = []
+    if raw_barcode:
+        barcode_list.append({
+            "barcode": raw_barcode,
+            "weights": extracted_weight
+        })
+    barcode = json.dumps(barcode_list, ensure_ascii=False)
 
     # 3. Ingredients & Nutrition (Tabs)
     try:
@@ -294,7 +325,6 @@ def scrape_product_details(product_url):
         pass
 
     return {
-        "Barcode": barcode,
         "ProductName": product_name,
         "Price": price,
         "BrandId": brand_id,
@@ -321,7 +351,7 @@ def main():
     if results:
         df = pd.DataFrame(results)
         # Sütun sırasını garantiye al
-        cols = ["Barcode", "ProductName", "Price", "BrandId", "CategoryId", "Ingredients", "NutritionFacts"]
+        cols = ["ProductName", "Price", "BrandId", "CategoryId", "Ingredients", "NutritionFacts"]
         # Eksik sütun varsa ekle (gerçi dict'ten gelir ama garanti olsun)
         for c in cols:
             if c not in df.columns:

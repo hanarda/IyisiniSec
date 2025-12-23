@@ -143,33 +143,19 @@ export const productApi = api.injectEndpoints({
       providesTags: (_result, _error, productId) => [{ type: 'ProductVariant', id: productId }],
     }),
     createProductVariant: builder.mutation<void, CreateProductVariantRequest>({
-      query: (arg) => {
-        const formData = new FormData();
-        formData.append('ProductId', arg.productId);
-        formData.append('Barcode', arg.barcode);
-        formData.append('Weights', arg.weights);
-        if (arg.price !== undefined) formData.append('Price', arg.price.toString());
-        return {
-          url: '/products/add-barcode',
-          method: 'POST',
-          body: formData,
-        };
-      },
+      query: (body) => ({
+        url: '/products/add-barcode',
+        method: 'POST',
+        body,
+      }),
       invalidatesTags: (_result, _error, arg) => [{ type: 'ProductVariant', id: arg.productId }],
     }),
     updateProductVariant: builder.mutation<void, UpdateProductVariantRequest>({
-      query: (arg) => {
-        const formData = new FormData();
-        formData.append('Id', arg.id);
-        formData.append('Barcode', arg.barcode);
-        formData.append('Weights', arg.weights);
-        if (arg.price !== undefined) formData.append('Price', arg.price.toString());
-        return {
-          url: '/products/update-barcode',
-          method: 'PUT',
-          body: formData,
-        };
-      },
+      query: (body) => ({
+        url: '/products/update-barcode',
+        method: 'PUT',
+        body,
+      }),
       invalidatesTags: ['ProductVariant'],
     }),
     // Pending Products endpoint

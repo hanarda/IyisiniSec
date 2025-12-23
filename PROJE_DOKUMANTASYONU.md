@@ -37,19 +37,18 @@ Proje **mikroservis mimarisi** kullanarak geliştirilmiştir. Her servis bağım
 │                    Port: 5241                              │
 └──────────────┬──────────────────────────────────────────────┘
                │
-    ┌───────────┼───────────┐
-    │           │           │
-    ▼           ▼           ▼
-┌─────────┐ ┌─────────┐ ┌─────────┐
-│ Product │ │  User   │ │Notification│
-│ Service │ │ Service │ │  Service │
-└─────────┘ └─────────┘ └─────────┘
-    │           │           │
-    │           │           │
-    ▼           ▼           ▼
-┌─────────────────────────────────────┐
-│  PostgreSQL  │  MongoDB  │  RabbitMQ │
-└─────────────────────────────────────┘
+    ┌───────────┼
+    │           │           
+    ▼           ▼           
+┌─────────┐ ┌─────────┐ 
+│ Service │ │ Service │
+└─────────┘ └─────────┘ 
+    │           │           
+    │           │           
+    ▼           ▼           
+┌──────────────────────────┐
+│  PostgreSQL  │  MongoDB  
+└──────────────────────────┘
 ```
 
 ### Servisler
@@ -413,43 +412,6 @@ Tüm servisler arası iletişim **API Gateway** üzerinden yapılır:
 - YARP reverse proxy ile yönlendirme
 - Load balancing desteği
 
-### 2. Event-Driven İletişim (RabbitMQ)
-
-**Kuyruklar:**
-- `csv-processed-event-queue`: CSV işleme tamamlandığında event
-
-**Event Flow:**
-```
-ProductService (CSV Processor)
-    ↓ (Publish Event)
-RabbitMQ Queue
-    ↓ (Consume)
-NotificationService
-    ↓ (Broadcast)
-WebSocket Clients (Admin Panel)
-```
-
-**Event Yapısı:**
-```csharp
-public class CsvProcessedEvent
-{
-    public bool IsSuccess { get; set; }
-    public string Message { get; set; }
-}
-```
-
-### 3. WebSocket İletişimi
-
-**Kullanım:**
-- Admin paneli gerçek zamanlı bildirimler için
-- NotificationService WebSocket hub'ı üzerinden
-- RabbitMQ event'leri WebSocket ile broadcast edilir
-
-**Bağlantı:**
-- `ws://localhost:8080/ws/admin`
-
----
-
 ## 🔐 Güvenlik ve Kimlik Doğrulama
 
 ### Keycloak Entegrasyonu
@@ -504,12 +466,6 @@ public class CsvProcessedEvent
 - AutoMapper
 - Swagger/OpenAPI
 
-**Go Servisi:**
-- Go 1.23.1
-- Gin 1.11.0
-- GORM 1.31.0
-- Gorilla WebSocket
-- RabbitMQ Client (streadway/amqp)
 
 **Python Servisi:**
 - Python 3.x

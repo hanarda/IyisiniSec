@@ -31,18 +31,18 @@ namespace IS.ProductService.Application.Features.CQRS.Product.Handlers
                 .AsNoTracking();
 
             var products = await queryable
+                .Where(p => p.IsFinal == false)
                 .OrderByDescending(p => p.CreatedAt)
                 .Skip((request.CurrentPage - 1) * request.Size)
                 .Take(request.Size)
-                .Where(p => p.IsFinal == false)
                 .ToListAsync(cancellationToken);
 
             return products.Select(p => new GetAllProductsQueryResult
             {
                 Id = p.Id,
                 ProductName = p.ProductName,
-                Barcode = p.ProductVariants.FirstOrDefault().Barcode,
-                Price = p.ProductVariants.FirstOrDefault().Price,
+                Barcode = p.ProductVariants?.FirstOrDefault()?.Barcode,
+                Price = p.ProductVariants?.FirstOrDefault()?.Price,
                 BrandId = p.BrandId,
                 CategoryId = p.CategoryId,
                 ImageUrl = p.ProductImages.OrderBy(i => i.Order).FirstOrDefault()?.ImageUrl

@@ -15,5 +15,6 @@ namespace IS.ProductService.Application.IRepositories.NoSQL
         Task AddManyAsync(IEnumerable<T> entities, IClientSessionHandle session = null);
         Task<ReplaceOneResult> UpdateAsync(string id, T entity, IClientSessionHandle session = null);
         Task<DeleteResult> DeleteAsync(string id, IClientSessionHandle session = null);
+        Task<DeleteResult> DeleteRangeAsync(Expression<Func<T, bool>> predicate, IClientSessionHandle session = null);
     }
 }
