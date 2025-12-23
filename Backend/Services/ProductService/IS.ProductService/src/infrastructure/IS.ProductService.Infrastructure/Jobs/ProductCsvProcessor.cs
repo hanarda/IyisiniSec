@@ -30,7 +30,7 @@ namespace IS.ProductService.Infrastructure.Jobs
 
         public async Task ProcessCsv(string filePath)
         {
-            using (var scope = _scopeFactory.CreateAsyncScope())
+            await using (var scope = _scopeFactory.CreateAsyncScope())
             {
                 var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
                 var mongoUnitOfWork = scope.ServiceProvider.GetRequiredService<IMongoUnitOfWork>();
@@ -88,7 +88,7 @@ namespace IS.ProductService.Infrastructure.Jobs
                                 var record = csv.GetRecord<ProductCsvModel>();
                                 recordList.Add(record);
                                 processedCount++;
-                                _logger.LogInformation($"Successfully parsed record: Barcode={record.Barcode}, ProductName={record.ProductName}");
+                                _logger.LogInformation($"Successfully parsed record: ProductName={record.ProductName}");
                             }
                             catch (Exception ex)
                             {
@@ -127,7 +127,7 @@ namespace IS.ProductService.Infrastructure.Jobs
                                 }
                                 catch (Exception ex)
                                 {
-                                    _logger.LogError(ex, $"Error parsing ingredients for barcode {record.Barcode}");
+                                    _logger.LogError(ex, $"Error parsing ingredients for barcode {record.ProductName}");
                                 }
                             }
 
@@ -146,7 +146,7 @@ namespace IS.ProductService.Infrastructure.Jobs
                                 }
                                 catch (Exception ex)
                                 {
-                                    _logger.LogError(ex, $"Error parsing nutrition facts for barcode {record.Barcode}");
+                                    _logger.LogError(ex, $"Error parsing nutrition facts for barcode {record.ProductName}");
                                 }
                             }
                         }

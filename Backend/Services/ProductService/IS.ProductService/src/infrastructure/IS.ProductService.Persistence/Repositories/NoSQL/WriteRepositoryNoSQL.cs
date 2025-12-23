@@ -54,5 +54,12 @@ namespace IS.ProductService.Persistence.Repositories.NoSQL
                 ? _collection.DeleteOneAsync(session, idFilter)
                 : _collection.DeleteOneAsync(idFilter);
         }
+
+        public Task<DeleteResult> DeleteRangeAsync(Expression<Func<T, bool>> predicate, IClientSessionHandle session = null)
+        {
+            return session != null
+                ? _collection.DeleteManyAsync(session, predicate)
+                : _collection.DeleteManyAsync(predicate);
+        }
     }
 }

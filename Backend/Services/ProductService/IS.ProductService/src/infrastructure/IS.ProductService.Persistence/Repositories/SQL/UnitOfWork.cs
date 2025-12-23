@@ -15,16 +15,18 @@ namespace IS.ProductService.Persistence.Repositories.SQL
         public IWriteRepositorySQL<Product> Products { get; }
         public IWriteRepositorySQL<Category> Categories { get; }
         public IWriteRepositorySQL<Brand> Brands { get; }
+        public IWriteRepositorySQL<ProductVariants> ProductVariants { get; }
         
         private readonly PostgreDBContext _context;
         private bool disposedValue;
 
         public UnitOfWork(IWriteRepositorySQL<Product> products, IWriteRepositorySQL<Category> categories, 
-            IWriteRepositorySQL<Brand> brands, PostgreDBContext context)
+            IWriteRepositorySQL<Brand> brands, IWriteRepositorySQL<ProductVariants> productVariants, PostgreDBContext context)
         {
             Products = products;
             Categories = categories;
             Brands = brands;
+            ProductVariants = productVariants;
             _context = context;
         }
 

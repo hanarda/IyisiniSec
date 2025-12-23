@@ -13,6 +13,7 @@ namespace IS.ProductService.Application.IRepositories.SQL
         IWriteRepositorySQL<Product> Products { get; }
         IWriteRepositorySQL<Category> Categories { get; }
         IWriteRepositorySQL<Brand> Brands { get; }
+        IWriteRepositorySQL<ProductVariants> ProductVariants { get; }
 
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     }
