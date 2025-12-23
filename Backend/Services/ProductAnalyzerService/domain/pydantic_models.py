@@ -11,6 +11,7 @@ class ProductData(BaseModel):
 
 class ProductAnalysisRequest(BaseModel):
     product: ProductData
+    user_preferences: Optional[Dict[str, bool]] = None
 
 class ComparisonRequest(BaseModel):
     products: List[ProductData] # 2 veya daha fazla ürün

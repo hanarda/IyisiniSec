@@ -12,6 +12,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,11 +29,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.barkod.ui.theme.*
+import com.example.barkod.viewmodel.AuthViewModel
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun OnboardingScreen(navController: NavController) {
+fun OnboardingScreen(navController: NavController, authViewModel: AuthViewModel) {
     val pages = listOf(
         OnboardingPageData(
             tag = "HOŞ GELDİNİZ",
@@ -62,6 +65,7 @@ fun OnboardingScreen(navController: NavController) {
     val pagerState = rememberPagerState(pageCount = { pages.size })
     val scope = rememberCoroutineScope()
     val currentPage = pages[pagerState.currentPage]
+    val authState by authViewModel.authState.collectAsState()
 
     Column(
         modifier = Modifier
@@ -124,7 +128,8 @@ fun OnboardingScreen(navController: NavController) {
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                color = currentPage.themeColor
+                color = currentPage.themeColor,
+                enabled = authState !is com.example.barkod.util.Resource.Loading
             )
         }
     }

@@ -43,7 +43,8 @@ fun OnboardingButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     showArrow: Boolean = true,
-    color: Color = VibrantGreen
+    color: Color = VibrantGreen,
+    enabled: Boolean
 ) {
     Button(
         onClick = onClick,

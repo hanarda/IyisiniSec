@@ -1,7 +1,6 @@
 package com.example.barkod
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -25,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.barkod.ui.theme.VibrantGreen
-import com.example.barkod.util.Config
 import com.example.barkod.viewmodel.AuthViewModel
 import android.content.Intent
 import android.net.Uri
@@ -135,6 +133,7 @@ fun UsernameInputScreen(navController: NavController, authViewModel: AuthViewMod
     val context = LocalContext.current
     val syncResult by authViewModel.syncResult.collectAsState()
     val isSyncing by authViewModel.isSyncing.collectAsState()
+    val authState by authViewModel.authState.collectAsState()
 
     LaunchedEffect(syncResult) {
         if (syncResult == true) {
@@ -185,7 +184,8 @@ fun UsernameInputScreen(navController: NavController, authViewModel: AuthViewMod
 
         OnboardingButton(
             text = "Devam Et",
-            onClick = { if (username.isNotEmpty()) onNext(username) }
+            onClick = { if (username.isNotEmpty()) onNext(username) },
+            enabled = authState !is com.example.barkod.util.Resource.Loading
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -249,9 +249,10 @@ fun UsernameInputScreen(navController: NavController, authViewModel: AuthViewMod
 }
 
 @Composable
-fun NameInputScreen(navController: NavController, onNext: (String, String) -> Unit) {
+fun NameInputScreen(navController: NavController, authViewModel: AuthViewModel, onNext: (String, String) -> Unit) {
     var firstName by remember { mutableStateOf("") }
     var lastName by remember { mutableStateOf("") }
+    val authState by authViewModel.authState.collectAsState()
 
     Column(
         modifier = Modifier
@@ -314,17 +315,19 @@ fun NameInputScreen(navController: NavController, onNext: (String, String) -> Un
 
         OnboardingButton(
             text = "Devam Et",
-            onClick = { if (firstName.isNotEmpty() && lastName.isNotEmpty()) onNext(firstName, lastName) }
+            onClick = { if (firstName.isNotEmpty() && lastName.isNotEmpty()) onNext(firstName, lastName) },
+            enabled = authState !is com.example.barkod.util.Resource.Loading
         )
     }
 }
 
 @Composable
-fun EmailInputScreen(navController: NavController, onComplete: (String, String) -> Unit) {
+fun EmailInputScreen(navController: NavController, authViewModel: AuthViewModel, onComplete: (String, String) -> Unit) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     var termsAccepted by remember { mutableStateOf(false) }
+    val authState by authViewModel.authState.collectAsState()
 
     Column(
         modifier = Modifier
@@ -414,7 +417,8 @@ fun EmailInputScreen(navController: NavController, onComplete: (String, String) 
         OnboardingButton(
             text = "Kaydı Tamamla",
             onClick = { if (email.isNotEmpty() && password.isNotEmpty() && termsAccepted) onComplete(email, password) },
-            showArrow = false
+            showArrow = false,
+            enabled = authState !is com.example.barkod.util.Resource.Loading
         )
         
         Spacer(modifier = Modifier.height(16.dp))

@@ -40,7 +40,7 @@ def analyze_single_product(request: ProductAnalysisRequest, db: Session = Depend
             return AnalysisResponse(result=cached_analysis.analysis_text)
     
     # 2. Gemini ile Analiz
-    analysis_text = gemini_service.analyze_product(request.product)
+    analysis_text = gemini_service.analyze_product(request.product, request.user_preferences)
     
     # 3. Sonucu Kaydet (Sadece hata yoksa)
     if "Analiz sırasında hata oluştu" not in analysis_text:

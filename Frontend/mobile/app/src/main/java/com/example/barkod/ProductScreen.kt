@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.outlined.EditNote
@@ -75,8 +76,25 @@ fun ProductScreen(
     }
 
     if (error != null) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("Error: $error", color = Color.Red)
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text("Ürün bulunamadı veya bir hata oluştu.", color = Color.Red, fontWeight = FontWeight.Bold)
+            Text(text = error ?: "", color = Color.Gray, fontSize = 12.sp, modifier = Modifier.padding(8.dp))
+            
+            if (barcode != null) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Button(
+                    onClick = { navController.navigate("add_product/$barcode") },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                ) {
+                    Icon(Icons.Default.EditNote, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Ürünü Ekle (OCR ile)")
+                }
+            }
         }
         return
     }

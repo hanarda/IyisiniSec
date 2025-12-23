@@ -4,9 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -24,11 +21,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.barkod.viewmodel.PreferenceViewModel
+import com.example.barkod.viewmodel.AuthViewModel
 import com.example.barkod.ui.theme.*
 
 @Composable
 fun PreferenceQuestionScreen(
     navController: NavController,
+    authViewModel: AuthViewModel,
     title: String,
     question: String,
     onYes: () -> Unit,
@@ -45,6 +44,7 @@ fun PreferenceQuestionScreen(
     visual: @Composable () -> Unit = { MedicalKitVisual() }
 ) {
     var selectedOption by remember { mutableStateOf<Boolean?>(null) }
+    val authState by authViewModel.authState.collectAsState()
 
     Column(
         modifier = Modifier
@@ -108,7 +108,8 @@ fun PreferenceQuestionScreen(
             onClick = {
                 if (selectedOption == true) onYes()
                 else if (selectedOption == false) onNo()
-            }
+            },
+            enabled = authState !is com.example.barkod.util.Resource.Loading
         )
     }
 }
@@ -224,6 +225,7 @@ fun OptionCard(
 fun PreferenceSelectionScreen(
     navController: NavController,
     viewModel: PreferenceViewModel,
+    authViewModel: AuthViewModel,
     type: Int, // 0 for Disease, 1 for Dietary
     title: String,
     description: String = "Size en uygun planı oluşturmak için lütfen geçerli olan durumları işaretleyin.",
@@ -233,6 +235,7 @@ fun PreferenceSelectionScreen(
     val selectedIds by viewModel.selectedIds.collectAsState()
     val filteredPrefs = preferences.filter { it.type == type }
     val isLoading by viewModel.isLoading.collectAsState()
+    val authState by authViewModel.authState.collectAsState()
 
     Column(
         modifier = Modifier
@@ -307,7 +310,8 @@ fun PreferenceSelectionScreen(
                 text = "Seçimi Onayla",
                 onClick = onContinue,
                 modifier = Modifier.padding(vertical = 24.dp),
-                showArrow = false
+                showArrow = false,
+                enabled = authState !is com.example.barkod.util.Resource.Loading
             )
         }
     }

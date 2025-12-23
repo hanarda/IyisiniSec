@@ -45,10 +45,11 @@ import com.example.barkod.ui.theme.*
 
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
-fun RegisterScreen(navController: NavController) {
+fun RegisterScreen(navController: NavController, authViewModel: com.example.barkod.viewmodel.AuthViewModel) {
     var currentStep by remember { mutableStateOf(1) }
     
     // Step 1 Data
+    var username by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     
@@ -60,6 +61,24 @@ fun RegisterScreen(navController: NavController) {
     var confirmPassword by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     var confirmPasswordVisible by remember { mutableStateOf(false) }
+
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val authState by authViewModel.authState.collectAsState()
+
+    LaunchedEffect(authState) {
+        when (authState) {
+            is com.example.barkod.util.Resource.Success -> {
+                android.widget.Toast.makeText(context, "Kayıt Başarılı!", android.widget.Toast.LENGTH_SHORT).show()
+                navController.navigate("login") // Or home/onboarding
+                authViewModel.resetAuthState()
+            }
+            is com.example.barkod.util.Resource.Error -> {
+                android.widget.Toast.makeText(context, (authState as com.example.barkod.util.Resource.Error).message, android.widget.Toast.LENGTH_LONG).show()
+                authViewModel.resetAuthState()
+            }
+            else -> {}
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -148,7 +167,22 @@ fun RegisterScreen(navController: NavController) {
                         Column {
                             when (step) {
                                 1 -> {
-                                    // Step 1: Name & Email
+                                    // Step 1: Username, Name & Email
+                                    OutlinedTextField(
+                                        value = username,
+                                        onValueChange = { username = it },
+                                        label = { Text("Kullanıcı Adı") },
+                                        placeholder = { Text("benzersiz_kullanici_adi") },
+                                        leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = OutlinedTextFieldDefaults.colors(
+                                            focusedBorderColor = FocusGreen,
+                                            focusedLabelColor = FocusGreen
+                                        ),
+                                        singleLine = true
+                                    )
+                                    Spacer(modifier = Modifier.height(16.dp))
                                     OutlinedTextField(
                                         value = name,
                                         onValueChange = { name = it },
@@ -261,7 +295,15 @@ fun RegisterScreen(navController: NavController) {
                             if (currentStep < 3) {
                                 currentStep++
                             } else {
-                                navController.navigate("login") // Mock register completion
+                                if (password == confirmPassword) {
+                                     // Validate other fields if needed
+                                     val parts = name.trim().split(" ")
+                                     val firstName = if (parts.isNotEmpty()) parts.first() else ""
+                                     val lastName = if (parts.size > 1) parts.drop(1).joinToString(" ") else ""
+                                     authViewModel.register(username, firstName, lastName, email, password)
+                                } else {
+                                     android.widget.Toast.makeText(context, "Şifreler uyuşmuyor", android.widget.Toast.LENGTH_SHORT).show()
+                                }
                             }
                         },
                         modifier = Modifier
@@ -274,14 +316,19 @@ fun RegisterScreen(navController: NavController) {
                                 shape = RoundedCornerShape(12.dp)
                             ),
                         colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-                        contentPadding = PaddingValues(0.dp)
+                        contentPadding = PaddingValues(0.dp),
+                        enabled = authState !is com.example.barkod.util.Resource.Loading
                     ) {
-                        Text(
-                            text = if (currentStep < 3) "Devam Et" else "Kayıt Ol",
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp
-                        )
+                        if (authState is com.example.barkod.util.Resource.Loading) {
+                            CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
+                        } else {
+                            Text(
+                                text = if (currentStep < 3) "Devam Et" else "Kayıt Ol",
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))

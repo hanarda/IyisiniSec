@@ -17,7 +17,7 @@ services:
   # 2. Keycloak Servisi
   keycloak:
     image: quay.io/keycloak/keycloak:24.0.0
-    command: start-dev --features=scripts
+    command: start-dev --import-realm
     environment:
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
@@ -25,6 +25,9 @@ services:
       KC_DB_PASSWORD: mySecurePassword123
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
+    volumes:
+      # Sol taraf: Bilgisayarınızdaki yol | Sağ taraf: Konteyner içindeki sabit yol
+      - "./realm-export.json:/opt/keycloak/data/import/realm.json"
     ports:
       - "8080:8080"
     depends_on:

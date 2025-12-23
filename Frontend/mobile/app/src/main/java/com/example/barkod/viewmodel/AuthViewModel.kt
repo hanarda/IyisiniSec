@@ -121,4 +121,57 @@ class AuthViewModel(private val preferenceManager: PreferenceManager) : ViewMode
     fun resetSyncResult() {
         _syncResult.value = null
     }
+
+    private val _authState = MutableStateFlow<com.example.barkod.util.Resource<Unit>>(com.example.barkod.util.Resource.Idle)
+    val authState: StateFlow<com.example.barkod.util.Resource<Unit>> = _authState
+
+    fun register(username: String, firstName: String, lastName: String, email: String, password: String) {
+        viewModelScope.launch {
+            _authState.value = com.example.barkod.util.Resource.Loading
+            try {
+                val dto = com.example.barkod.data.api.RegisterDto(username, firstName, lastName, email, password)
+                val response = RetrofitClient.authApi.register(dto)
+                if (response.isSuccessful && response.body()?.success == true) {
+                    _authState.value = com.example.barkod.util.Resource.Success(Unit)
+                } else {
+                    _authState.value = com.example.barkod.util.Resource.Error(response.body()?.message ?: "Kayıt başarısız")
+                }
+            } catch (e: Exception) {
+                _authState.value = com.example.barkod.util.Resource.Error(e.message ?: "Bağlantı hatası")
+            }
+        }
+    }
+
+    fun login(username: String, password: String) {
+        viewModelScope.launch {
+            _authState.value = com.example.barkod.util.Resource.Loading
+            try {
+                val dto = com.example.barkod.data.api.LoginDto(username, password)
+                val response = RetrofitClient.authApi.login(dto)
+                if (response.isSuccessful && response.body()?.success == true) {
+                    val tokenData = response.body()?.data
+                    if (tokenData != null) {
+                         currentAccessToken = tokenData.access_token
+                         // Save User ID
+                         val userId = com.example.barkod.util.JWTUtils.getUserIdFromToken(tokenData.access_token)
+                         if (userId != null) {
+                             preferenceManager.saveUserId(userId)
+                         }
+                         // Save Tokens usually handled by PrefManager/TokenManager but simple for now
+                         _authState.value = com.example.barkod.util.Resource.Success(Unit)
+                    } else {
+                        _authState.value = com.example.barkod.util.Resource.Error("Token alınamadı")
+                    }
+                } else {
+                    _authState.value = com.example.barkod.util.Resource.Error(response.body()?.message ?: "Giriş başarısız")
+                }
+            } catch (e: Exception) {
+                _authState.value = com.example.barkod.util.Resource.Error(e.message ?: "Bağlantı hatası")
+            }
+        }
+    }
+
+    fun resetAuthState() {
+        _authState.value = com.example.barkod.util.Resource.Idle
+    }
 }

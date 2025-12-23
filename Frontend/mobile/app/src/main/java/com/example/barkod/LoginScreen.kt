@@ -1,10 +1,8 @@
 package com.example.barkod
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -13,18 +11,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.barkod.ui.theme.*
-import com.example.barkod.util.Config
 import com.example.barkod.viewmodel.AuthViewModel
 import android.content.Intent
 import android.net.Uri
@@ -42,6 +37,22 @@ fun LoginScreen(navController: NavController, authViewModel: AuthViewModel) {
             authViewModel.resetSyncResult()
         }
     }
+    val authState by authViewModel.authState.collectAsState()
+
+    LaunchedEffect(authState) {
+        when (authState) {
+            is com.example.barkod.util.Resource.Success -> {
+                navController.navigate("home") { popUpTo(0) }
+                authViewModel.resetAuthState()
+            }
+            is com.example.barkod.util.Resource.Error -> {
+                android.widget.Toast.makeText(context, (authState as com.example.barkod.util.Resource.Error).message, android.widget.Toast.LENGTH_LONG).show()
+                authViewModel.resetAuthState()
+            }
+            else -> {}
+        }
+    }
+
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
@@ -124,9 +135,16 @@ fun LoginScreen(navController: NavController, authViewModel: AuthViewModel) {
         Spacer(modifier = Modifier.height(48.dp))
 
         OnboardingButton(
-            text = "Giriş Yap",
-            onClick = { navController.navigate("home") { popUpTo(0) } },
-            showArrow = false
+            text = if (authState is com.example.barkod.util.Resource.Loading) "Giriş Yapılıyor..." else "Giriş Yap",
+            onClick = { 
+                if (email.isNotBlank() && password.isNotBlank()) {
+                     authViewModel.login(email, password) 
+                } else {
+                     android.widget.Toast.makeText(context, "E-posta ve şifre gereklidir", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            },
+            showArrow = false,
+            enabled = authState !is com.example.barkod.util.Resource.Loading
         )
 
         Spacer(modifier = Modifier.height(24.dp))
