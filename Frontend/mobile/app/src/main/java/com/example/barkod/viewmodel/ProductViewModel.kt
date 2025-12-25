@@ -24,18 +24,37 @@ class ProductViewModel(private val preferenceManager: com.example.barkod.data.Pr
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
 
+    private val _childCategories = MutableStateFlow<List<com.example.barkod.data.model.Category>>(emptyList())
+    val childCategories: StateFlow<List<com.example.barkod.data.model.Category>> = _childCategories
+
+    private val categoryRepository = com.example.barkod.data.repository.CategoryRepository()
+
     fun getProductsByCategory(categoryId: String) {
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
+            _childCategories.value = emptyList() // Clear previous children
             try {
-                val result = repository.getProductsByCategory(categoryId)
-                _productList.value = result
+                // Fetch products and children in parallel if possible, or sequentially
+                val productResult = repository.getProductsByCategory(categoryId)
+                _productList.value = productResult
+                
+                getChildCategories(categoryId)
             } catch (e: Exception) {
-                _error.value = "Failed to load products: ${e.message}"
+                _error.value = "Failed to load: ${e.message}"
             } finally {
                 _isLoading.value = false
             }
+        }
+    }
+
+    private suspend fun getChildCategories(parentId: String) {
+        try {
+            val children = categoryRepository.getChildCategories(parentId)
+            _childCategories.value = children
+        } catch (e: Exception) {
+            // Silently fail or log for children, don't block main product view
+            e.printStackTrace()
         }
     }
 
@@ -50,8 +69,7 @@ class ProductViewModel(private val preferenceManager: com.example.barkod.data.Pr
             try {
                 val result = repository.getProductDetails(id)
                 _productDetail.value = result
-                // Otomatik analiz başlat
-                analyzeProduct(result)
+                // Auto analysis removed
             } catch (e: Exception) {
                 _error.value = "Failed to load product details: ${e.message}"
             } finally {
@@ -68,8 +86,7 @@ class ProductViewModel(private val preferenceManager: com.example.barkod.data.Pr
             try {
                 val result = repository.getProductByBarcode(barcode)
                 _productDetail.value = result
-                // Otomatik analiz başlat
-                analyzeProduct(result)
+                // Auto analysis removed
             } catch (e: Exception) {
                 _error.value = "Uygulama hatası: ${e.message}"
             } finally {
@@ -78,8 +95,17 @@ class ProductViewModel(private val preferenceManager: com.example.barkod.data.Pr
         }
     }
 
-    private fun analyzeProduct(detail: ProductDetail) {
+    private val _isAnalyzing = MutableStateFlow(false)
+    val isAnalyzing: StateFlow<Boolean> = _isAnalyzing
+
+    private val _detectedWarnings = MutableStateFlow<List<String>>(emptyList())
+    val detectedWarnings: StateFlow<List<String>> = _detectedWarnings
+
+    fun startAnalysis() {
+        val detail = _productDetail.value ?: return
          viewModelScope.launch {
+            _isAnalyzing.value = true
+            _detectedWarnings.value = emptyList()
             try {
                 val product = com.example.barkod.data.model.Product(
                      id = detail.id,
@@ -98,12 +124,39 @@ class ProductViewModel(private val preferenceManager: com.example.barkod.data.Pr
                      ingredients = detail.ingredients?.joinToString { it.name } ?: ""
                 )
                 val response = repository.analyzeProduct(product)
-                _analysisResult.value = response.result
+                val rawResult = response.result ?: ""
+                
+                // Clean and parse
+                val cleanedResult = cleanAiText(rawResult)
+                _analysisResult.value = cleanedResult
+                _detectedWarnings.value = extractWarnings(rawResult)
+                
             } catch (e: Exception) {
-                // Analiz hatası kullanıcıya gösterilmese de olur veya loglanabilir
+                _analysisResult.value = "Analiz sırasında bir hata oluştu: ${e.message}"
                 e.printStackTrace()
+            } finally {
+                _isAnalyzing.value = false
             }
          }
+    }
+
+    private fun cleanAiText(text: String): String {
+        return text.replace(Regex("\\*\\*"), "") // Remove markdown bold
+                   .replace(Regex("_"), "")      // Remove underscores
+                   .trim()
+    }
+
+    private fun extractWarnings(text: String): List<String> {
+        val warnings = mutableListOf<String>()
+        val lowercaseText = text.lowercase()
+        
+        if (lowercaseText.contains("laktoz")) warnings.add("Laktoz İçerir")
+        if (lowercaseText.contains("glutensiz")) warnings.add("Glutensiz")
+        if (lowercaseText.contains("şeker ilavesiz")) warnings.add("Şeker İlavesiz")
+        if (lowercaseText.contains("vegan")) warnings.add("Vegan")
+        if (lowercaseText.contains("alerjen")) warnings.add("Alerjen Uyarısı")
+        
+        return warnings.distinct()
     }
     private val preferencesRepository = com.example.barkod.data.repository.PreferencesRepository()
 

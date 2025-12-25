@@ -50,6 +50,7 @@ fun ProductListScreen(
     val products by viewModel.productList.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
+    val childCategories by viewModel.childCategories.collectAsState()
 
     LaunchedEffect(categoryId) {
         viewModel.getProductsByCategory(categoryId)
@@ -59,34 +60,65 @@ fun ProductListScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFFF8FAFC))
-            .padding(16.dp)
+            .padding(top = 16.dp, start = 16.dp, end = 16.dp)
     ) {
         Text(
-            text = "Products",
+            text = "Ürünler",
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
             color = Color(0xFF1E293B),
-            modifier = Modifier.padding(bottom = 16.dp)
+            modifier = Modifier.padding(bottom = 8.dp)
         )
+
+        // Child Categories Row (Recursive Navigation)
+        if (childCategories.isNotEmpty()) {
+            androidx.compose.foundation.lazy.LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                contentPadding = PaddingValues(end = 16.dp)
+            ) {
+                items(childCategories.size) { index ->
+                    val category = childCategories[index]
+                    Surface(
+                        modifier = Modifier.clickable { 
+                            navController.navigate("product_list/${category.id}") 
+                        },
+                        shape = RoundedCornerShape(20.dp),
+                        color = Color.White,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE2E8F0)),
+                        shadowElevation = 1.dp
+                    ) {
+                        Text(
+                            text = category.categoryName,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color(0xFF475569)
+                        )
+                    }
+                }
+            }
+        }
 
         if (isLoading) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+                CircularProgressIndicator(color = Color(0xFF4CAF50))
             }
         } else if (error != null) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Error: $error", color = Color.Red)
+                Text("Hata: $error", color = Color.Red)
             }
-        } else if (products.isEmpty()) {
+        } else if (products.isEmpty() && childCategories.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No products found in this category.", color = Color.Gray)
+                Text("Bu kategoride ürün bulunamadı.", color = Color.Gray)
             }
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
-                contentPadding = PaddingValues(bottom = 80.dp)
+                contentPadding = PaddingValues(bottom = 80.dp),
+                modifier = Modifier.fillMaxSize()
             ) {
                 items(products.size) { index ->
                     val product = products[index]
@@ -227,7 +259,7 @@ fun ProductListItem(
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "Load failed",
+                                    text = "Yüklenemedi",
                                     fontSize = 10.sp,
                                     color = Color.Gray
                                 )
@@ -243,7 +275,7 @@ fun ProductListItem(
                         .background(Color(0xFFE2E8F0), RoundedCornerShape(8.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("No Image", color = Color.Gray)
+                    Text("Görsel Yok", color = Color.Gray)
                 }
             }
 

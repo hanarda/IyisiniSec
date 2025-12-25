@@ -111,7 +111,7 @@ fun RegisterScreen(navController: NavController, authViewModel: com.example.bark
                 }) {
                     Icon(
                         imageVector = Icons.Default.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = "Geri",
                         tint = Color.White
                     )
                 }

@@ -44,7 +44,7 @@ fun RegistrationHeader(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = { navController.popBackStack() }) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                Icon(Icons.Default.ArrowBack, contentDescription = "Geri")
             }
             Spacer(modifier = Modifier.weight(1f))
             if (stepText != null) {

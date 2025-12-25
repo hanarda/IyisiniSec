@@ -186,7 +186,7 @@ fun HistoryItemCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Delete,
-                        contentDescription = "Delete",
+                        contentDescription = "Sil",
                         tint = Color.Gray,
                         modifier = Modifier.size(20.dp)
                     )

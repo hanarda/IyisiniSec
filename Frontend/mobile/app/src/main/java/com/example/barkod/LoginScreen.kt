@@ -68,7 +68,7 @@ fun LoginScreen(navController: NavController, authViewModel: AuthViewModel) {
             onClick = { navController.popBackStack() },
             modifier = Modifier.padding(top = 8.dp)
         ) {
-            Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+            Icon(Icons.Default.ArrowBack, contentDescription = "Geri")
         }
 
         Spacer(modifier = Modifier.height(32.dp))

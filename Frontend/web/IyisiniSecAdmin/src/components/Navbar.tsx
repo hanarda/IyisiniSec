@@ -25,7 +25,8 @@ const Navbar: React.FC<Props> = ({ title = "İyisini Seç Admin", notifications 
                     <div className="flex items-center gap-4">
                         {/* Mobile hamburger */}
                         <button
-                            aria-label="Open sidebar"
+                            aria-label="Menüyü aç"
+                            title="Menüyü aç"
                             onClick={onToggleSidebar}
                             className="md:hidden p-2 rounded-md text-primary hover:bg-primary/10 transition"
                         >
@@ -58,7 +59,8 @@ const Navbar: React.FC<Props> = ({ title = "İyisini Seç Admin", notifications 
                     <div className="flex items-center gap-4">
                         {/* Notifications */}
                         <button
-                            aria-label="Notifications"
+                            aria-label="Bildirimler"
+                            title="Bildirimler"
                             className="relative p-2 rounded-md text-primary hover:bg-secondary/20 transition"
                         >
                             <svg
@@ -86,7 +88,8 @@ const Navbar: React.FC<Props> = ({ title = "İyisini Seç Admin", notifications 
                         {/* Profil İkonu */}
                         <a
                             href="#"
-                            aria-label="Profile"
+                            aria-label="Profil"
+                            title="Profil"
                             className="p-2 rounded-md text-primary hover:bg-secondary/20 transition"
                         >
                             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -97,7 +100,8 @@ const Navbar: React.FC<Props> = ({ title = "İyisini Seç Admin", notifications 
                         {/* Ayarlar İkonu */}
                         <a
                             href="#"
-                            aria-label="Settings"
+                            aria-label="Ayarlar"
+                            title="Ayarlar"
                             className="p-2 rounded-md text-primary hover:bg-secondary/20 transition"
                         >
                             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -109,7 +113,7 @@ const Navbar: React.FC<Props> = ({ title = "İyisini Seç Admin", notifications 
                         {/* Çıkış (Logout) İkonu */}
                         <button
                             onClick={handleLogout}
-                            aria-label="Logout"
+                            aria-label="Çıkış Yap"
                             className="p-2 rounded-md text-red-500 hover:bg-red-50 transition"
                             title="Çıkış Yap"
                         >
