@@ -47,6 +47,7 @@ class ComparisonViewModel(application: Application) : AndroidViewModel(applicati
                     id = detail.id,
                     name = detail.productName,
                     description = detail.brandName ?: "",
+                    imageUrl = detail.imageUrls?.firstOrNull(),
                     category = detail.categoryName ?: "",
                     categoryId = detail.categoryId ?: "",
                     nutritionFacts = detail.nutritionFacts?.let { 

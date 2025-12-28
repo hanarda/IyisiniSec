@@ -23,6 +23,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.example.barkod.data.model.Product
 import com.example.barkod.viewmodel.ComparisonViewModel
+import com.skydoves.landscapist.glide.GlideImage
+import com.skydoves.landscapist.ImageOptions
+import androidx.compose.ui.layout.ContentScale
 
 @Composable
 fun ComparisonOverlay(
@@ -125,14 +128,36 @@ fun ComparisonProductCard(product: Product, onRemove: () -> Unit) {
                 modifier = Modifier
                     .size(60.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color.LightGray) // Placeholder for image
+                    .background(Color.White)
             ) {
-                // Image(painter = painterResource(id = product.imageRes ?: R.drawable.placeholder), contentDescription = null)
-                Text(
-                    text = product.name.take(1),
-                    modifier = Modifier.align(Alignment.Center),
-                    fontWeight = FontWeight.Bold
-                )
+                if (product.imageUrl != null) {
+                    GlideImage(
+                        imageModel = { product.imageUrl },
+                        modifier = Modifier.fillMaxSize(),
+                        imageOptions = ImageOptions(
+                            contentScale = ContentScale.Crop,
+                            alignment = Alignment.Center
+                        ),
+                        loading = {
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                            }
+                        },
+                        failure = {
+                            Text(
+                                text = product.name.take(1),
+                                modifier = Modifier.align(Alignment.Center),
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    )
+                } else {
+                    Text(
+                        text = product.name.take(1),
+                        modifier = Modifier.align(Alignment.Center),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
             Spacer(modifier = Modifier.height(4.dp))
             Text(
@@ -234,9 +259,18 @@ fun ProductSelectionDialog(
                                     modifier = Modifier
                                         .size(40.dp)
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(Color.LightGray)
+                                        .background(Color.White)
                                 ) {
-                                    // Image
+                                    if (product.primaryImageUrl != null) {
+                                        GlideImage(
+                                            imageModel = { product.primaryImageUrl },
+                                            modifier = Modifier.fillMaxSize(),
+                                            imageOptions = ImageOptions(
+                                                contentScale = ContentScale.Crop,
+                                                alignment = Alignment.Center
+                                            )
+                                        )
+                                    }
                                 }
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column {

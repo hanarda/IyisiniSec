@@ -23,6 +23,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.barkod.viewmodel.ComparisonViewModel
+import com.skydoves.landscapist.glide.GlideImage
+import com.skydoves.landscapist.ImageOptions
+import androidx.compose.ui.layout.ContentScale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -120,15 +123,32 @@ fun ComparisonScreen(navController: NavController, viewModel: ComparisonViewMode
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
-                                // Image Placeholder
+                                // Image
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
                                         .fillMaxWidth()
-                                        .background(Color.LightGray, RoundedCornerShape(12.dp)),
+                                        .background(Color.White, RoundedCornerShape(12.dp)),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text("Görsel Yok", color = Color.White, fontSize = 10.sp)
+                                    if (product.imageUrl != null) {
+                                        GlideImage(
+                                            imageModel = { product.imageUrl },
+                                            modifier = Modifier.fillMaxSize(),
+                                            imageOptions = ImageOptions(
+                                                contentScale = ContentScale.Fit, // Use Fit for comparison to see full product
+                                                alignment = Alignment.Center
+                                            ),
+                                            loading = {
+                                                CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color.Gray, strokeWidth = 2.dp)
+                                            },
+                                            failure = {
+                                                Text("Görsel Yok", color = Color.Gray, fontSize = 10.sp)
+                                            }
+                                        )
+                                    } else {
+                                        Text("Görsel Yok", color = Color.Gray, fontSize = 10.sp)
+                                    }
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(

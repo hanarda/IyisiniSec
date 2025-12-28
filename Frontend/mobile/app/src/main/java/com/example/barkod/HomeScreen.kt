@@ -446,19 +446,46 @@ fun CategoryCard(category: ParentCategories, onClick: () -> Unit, modifier: Modi
     ) {
         Box(
             modifier = Modifier
-                .size(60.dp)
-                .background(Color(0xFFF1F5F9), CircleShape) // Light Gray Circle
-                .padding(12.dp),
+                .size(64.dp)
+                .shadow(elevation = 2.dp, shape = CircleShape)
+                .background(Color.White, CircleShape)
+                .clip(CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            // Placeholder for category icon/image
-            // You can use Coil to load image from category.imageUrl if available
-             Text(
-                text = category.categoryName.take(1).uppercase(),
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF64748B)
-            )
+            if (!category.imageUrl.isNullOrEmpty()) {
+                com.skydoves.landscapist.glide.GlideImage(
+                    imageModel = { category.imageUrl },
+                    modifier = Modifier.fillMaxSize(),
+                    imageOptions = com.skydoves.landscapist.ImageOptions(
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                        alignment = Alignment.Center
+                    ),
+                    loading = {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            androidx.compose.material3.CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                color = Color(0xFF2ECC71).copy(alpha = 0.5f),
+                                strokeWidth = 2.dp
+                            )
+                        }
+                    },
+                    failure = {
+                        Text(
+                            text = category.categoryName.take(1).uppercase(),
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF64748B)
+                        )
+                    }
+                )
+            } else {
+                 Text(
+                    text = category.categoryName.take(1).uppercase(),
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF64748B)
+                )
+            }
         }
         Spacer(modifier = Modifier.height(8.dp))
         Text(

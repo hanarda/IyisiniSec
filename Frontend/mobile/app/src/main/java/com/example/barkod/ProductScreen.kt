@@ -20,6 +20,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -30,6 +31,9 @@ import androidx.navigation.NavController
 import com.example.barkod.viewmodel.ComparisonViewModel
 import com.example.barkod.viewmodel.ProductViewModel
 import com.example.barkod.data.model.Product
+import com.skydoves.landscapist.glide.GlideImage
+import com.skydoves.landscapist.ImageOptions
+import androidx.compose.ui.layout.ContentScale
 import kotlinx.coroutines.delay
 
 @Composable
@@ -111,6 +115,7 @@ fun ProductScreen(
             id = detail.id,
             name = detail.productName,
             description = detail.brandName ?: "",
+            imageUrl = detail.imageUrls?.firstOrNull(),
             category = detail.categoryName ?: "",
             categoryId = detail.categoryId ?: "",
             nutritionFacts = detail.nutritionFacts?.let { 
@@ -159,12 +164,49 @@ fun ProductScreen(
                     .fillMaxWidth()
                     .height(350.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color(0xFFE0E0E0))
-                ) {
-                    Text("Ürün Görseli", modifier = Modifier.align(Alignment.Center), color = Color.Gray)
+                if (!productDetail?.imageUrls.isNullOrEmpty()) {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        GlideImage(
+                            imageModel = { productDetail?.imageUrls?.first() },
+                            modifier = Modifier.fillMaxSize(),
+                            imageOptions = ImageOptions(
+                                contentScale = ContentScale.Crop,
+                                alignment = Alignment.Center
+                            ),
+                            loading = {
+                                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    CircularProgressIndicator(color = Color.Gray)
+                                }
+                            },
+                            failure = {
+                                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    Text("Görsel Yüklenemedi", color = Color.Gray)
+                                }
+                            }
+                        )
+                        // Gradient Overlay for Text Readability
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    Brush.verticalGradient(
+                                        colors = listOf(
+                                            Color.Transparent,
+                                            Color.Black.copy(alpha = 0.5f)
+                                        ),
+                                        startY = 300f
+                                    )
+                                )
+                        )
+                    }
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color(0xFFE0E0E0))
+                    ) {
+                        Text("Görsel Yok", modifier = Modifier.align(Alignment.Center), color = Color.Gray)
+                    }
                 }
 
                 Row(
